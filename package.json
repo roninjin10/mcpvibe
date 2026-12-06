@@ -26,10 +26,12 @@
     "examples": "node bin/mcpvibe.mjs build examples/*.mcp"
   },
   "dependencies": {
+    "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
     "effect": "4.2.0",
+    "esbuild": "0.28.2",
+    "quickjs-emscripten-core": "0.32.0",
     "vibelang": "0.0.16",
-    "vibelang-runtime": "0.0.16",
-    "esbuild": "0.28.2"
+    "vibelang-runtime": "0.0.16"
   },
   "devDependencies": {
     "@types/node": "24"
