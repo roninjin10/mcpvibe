@@ -59,12 +59,12 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "receipt": "echo Bearer vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033 encoded vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033U="
+            "receipt": "echo Bearer vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27 encoded vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27c="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"receipt\":\"echo Bearer vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033 encoded vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033U=\"}"
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27 encoded vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27c=\"}"
             }
           ]
         }
@@ -145,12 +145,39 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "receipt": "echo Bearer vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016 encoded vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016U="
+            "receipt": "echo Bearer vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffdda encoded vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffddac="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"receipt\":\"echo Bearer vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016 encoded vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016U=\"}"
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffdda encoded vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffddac=\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "payment",
+          "arguments": {
+            "id": "pi_error"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"upstream_error\"}"
             }
           ]
         }
@@ -161,7 +188,7 @@
     {
       "event": "mcpvibe",
       "phase": "listening",
-      "port": 44505,
+      "port": 34173,
       "path": "/mcp"
     },
     {
@@ -239,6 +266,38 @@
       "tier": "irreversible",
       "phase": "finish",
       "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "egress",
+      "host": "api.stripe.com",
+      "method": "GET",
+      "outcome": "forwarded",
+      "secrets": [
+        "STRIPE_KEY"
+      ]
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "upstream_error"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "upstream_error"
     }
   ]
 }

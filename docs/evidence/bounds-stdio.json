@@ -57,13 +57,13 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "placeholder": "vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf",
-            "body": "echo Bearer vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf encoded vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cfU="
+            "placeholder": "vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c",
+            "body": "echo Bearer vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c encoded vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23cc="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"placeholder\":\"vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf\",\"body\":\"echo Bearer vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf encoded vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cfU=\"}"
+              "text": "{\"placeholder\":\"vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c\",\"body\":\"echo Bearer vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c encoded vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23cc=\"}"
             }
           ]
         }
@@ -221,7 +221,7 @@
           "content": [
             {
               "type": "text",
-              "text": "{\"code\":\"declared_error\",\"detail\":{\"_tag\":\"Mv_tool_rejectError\",\"id\":\"r1\"}}"
+              "text": "{\"code\":\"declared_error\",\"detail\":{\"_tag\":\"Rejected\",\"id\":\"r1\"}}"
             }
           ]
         }
@@ -261,6 +261,134 @@
         "jsonrpc": "2.0",
         "id": 10,
         "result": {}
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "tools/call",
+        "params": {
+          "name": "scalar",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "result": "ready"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"result\":\"ready\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "tools/call",
+        "params": {
+          "name": "scalar",
+          "arguments": {
+            "unexpected": true
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "tools/call",
+        "params": {
+          "name": "wrongOutput",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_output\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "tools/call",
+        "params": {
+          "name": "budget",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"request_limit\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "tools/call",
+        "params": {
+          "name": "cleanup",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "done": true
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"done\":true}"
+            }
+          ]
+        }
       }
     }
   ],
@@ -413,8 +541,352 @@
       "event": "mcpvibe",
       "handler": "spin",
       "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "spin",
+      "tier": "read",
       "phase": "finish",
       "outcome": "timeout"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scalar",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scalar",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scalar",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scalar",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "wrongOutput",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "wrongOutput",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_output"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "request_limit"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "budget",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "request_limit"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "cleanup",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "cleanup",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "cleanup",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
     }
   ]
 }

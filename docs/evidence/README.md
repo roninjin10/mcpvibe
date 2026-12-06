@@ -9,6 +9,9 @@ The committed receipts come from a Cloudflare Sandbox using Node 24, VibeLang 0.
 | [TLS peer over stdio](tls-stdio.json) and [HTTP](tls-http.json) | Certificate hostname, SNI, method, path, form, exact bearer-header comparison and denied-request count |
 | [Boundary tests over stdio](bounds-stdio.json) and [HTTP](bounds-http.json) | Opaque placeholder, blocked host/scheme/port/method, empty capability set, declared error, timeout and next ping |
 | [SQLite over HTTP](sql-http.json) | Typed ranked rows and rejected query arguments |
+| [Installed package and standalone entry](standalone-consumer.json) | A clean consumer builds an importing module, then Node and Bun execute the distributed file in isolation |
 | [Effect MCP client](effect-mcp-client.json) | Result from the independent Effect 4 client using negotiated Streamable HTTP |
 
-To reproduce the wire receipts, set `MCPVIBE_EVIDENCE=docs/evidence` and run `npm test` from the checkout. The HTTPS fixture routes a TLS connection for `api.stripe.com` to loopback with certificate verification enabled. The production bundle contains the standard Effect Fetch client. The test process supplies the routing adapter through Node's preload option.
+Run `npm run evidence` from a checkout to regenerate manifests, diagnostics, wire transcripts, [toolchain versions](toolchain.json) and the [test report](tests.tap). The [negative fixture receipt](compiler-diagnostics.txt) includes native EK and TypeScript locations. Set `MCPVIBE_EVIDENCE` to write to another directory. The HTTPS fixture routes a TLS connection for `api.stripe.com` to loopback with certificate verification enabled. The production bundle contains the standard Effect Fetch client. The test process supplies the routing adapter through Node's preload option.
+
+The generated manifests record the input and output schemas, tiers, timeouts and host grants for [Stripe](stripe-gateway.manifest.json), the [workspace](workspace-reader.manifest.json) and [SQLite](sql-analyst.manifest.json).

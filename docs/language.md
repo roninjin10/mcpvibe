@@ -42,7 +42,7 @@ tool lookup "Look up a payment intent" {
 
 Each tool declares `read`, `write` or `irreversible` and a capability list. `readonly` supplies the read tier and defaults capabilities to an empty list. Read handlers accept only read capabilities. An irreversible tier is exposed as a destructive MCP annotation. Client confirmation and authentication belong to the deploying application. The Stripe example requires a literal `confirmed: true` input for refunds.
 
-`input` declares an object schema. `output` declares a schema for the handler result. Inline structs and references to Vibe schemas are supported. Use the Unicode `u` flag on regular expressions when their patterns should appear in Effect's JSON Schema export. Vibe also evaluates refinements while decoding. A declared error such as `errors Missing { id: string }` can be raised inside an effect with `throw new Missing({ id: input.id })`. Expected domain failures return `declared_error` and validated detail. A throw in an ordinary synchronous helper is checked by Vibe.
+`input` declares an object schema. `output` declares a schema for the handler result. Inline structs and references to Vibe schemas are supported. Use the Unicode `u` flag on regular expressions when their patterns should appear in Effect's JSON Schema export. Vibe also evaluates refinements while decoding. A scalar tool output travels in a structured object with a single `result` field. A declared error such as `errors Missing { id: string }` can be raised inside an effect with `throw new Missing({ id: input.id })`. Expected domain failures return `declared_error` and validated detail. A throw in an ordinary synchronous helper is checked by Vibe.
 
 `resource "workspace://guide/{id}" as guide` binds a URI template to typed input. `prompt review "Prepare a review"` binds MCP prompt arguments to typed input. Both use `input`, `output`, `run`, and the same broker and timeout as tools. A `text` output field supplies resource or prompt text. Template variables occupy one URI component and are decoded once.
 
@@ -72,6 +72,8 @@ INSERT INTO sales VALUES (1, 1250), (2, 8400);
 | File read or scrubbed upstream body | 64 KiB |
 | SQLite result | 1–50 indexed rows |
 | Guest timers | 256 pending timers |
+
+A separate QuickJS context decodes the published input contract before the guest module loads and validates the returned wire value. Native Vibe schemas also check the decoded handler input and encode its output.
 
 The host runs handler JavaScript in a fresh QuickJS/Wasm runtime in a disposable worker. Guest code has a JSON operation bridge, a timer queue and its declared handles. The host owns network access, descriptors, database configuration and the vault. The call count decreases before every operation. Both policy checks precede the side effect. The parent deadline can terminate a worker executing a synchronous loop. Effect scope cleanup aborts broker I/O and joins worker termination.
 

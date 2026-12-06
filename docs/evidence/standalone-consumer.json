@@ -1,0 +1,84 @@
+{
+  "package": "mcpvibe-0.1.0.tgz",
+  "distributedFiles": [
+    "server.cjs"
+  ],
+  "receipts": [
+    {
+      "engine": "node",
+      "version": "v24.22.2",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "tools": {},
+              "resources": {},
+              "prompts": {}
+            },
+            "serverInfo": {
+              "name": "Hello",
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": {
+            "isError": false,
+            "structuredContent": {
+              "greeting": "MCPVIBE"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"greeting\":\"MCPVIBE\"}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "engine": "bun",
+      "version": "1.4.4",
+      "replies": [
+        {
+          "jsonrpc": "2.0",
+          "id": 1,
+          "result": {
+            "protocolVersion": "2025-11-25",
+            "capabilities": {
+              "tools": {},
+              "resources": {},
+              "prompts": {}
+            },
+            "serverInfo": {
+              "name": "Hello",
+              "version": "1.0.0"
+            }
+          }
+        },
+        {
+          "jsonrpc": "2.0",
+          "id": 2,
+          "result": {
+            "isError": false,
+            "structuredContent": {
+              "greeting": "MCPVIBE"
+            },
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"greeting\":\"MCPVIBE\"}"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

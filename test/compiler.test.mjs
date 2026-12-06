@@ -1,45 +1,101 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import {spawnSync} from "node:child_process";
-import {lower} from "../src/compiler.mjs";
+import { spawnSync } from "node:child_process";
+import { lower } from "../src/compiler.mjs";
 
-const cli=(...args)=>spawnSync(process.execPath,["bin/mcpvibe.mjs",...args],{encoding:"utf8"});
-const read=file=>fs.readFileSync(file,"utf8");
-test("ordinary Vibe and contextual names pass through byte-for-byte",()=>{
-  const source=['const tool = {server: "secret"}','schema X { tool: string }','export effect function prompt(n: number) { return try succeed(n) }','/* tool ignored "x" { } */','const template = '+String.fromCharCode(96)+'tool x "brace" { }'+String.fromCharCode(96)].join("\r\n");
-  const r=lower({source,fileName:"pure.mcp"});
-  assert.equal(r.code,source);assert.deepEqual(r.diagnostics,[]);
+const cli = (...args) =>
+  spawnSync(process.execPath, ["bin/mcpvibe.mjs", ...args], {
+    encoding: "utf8",
+  });
+const read = (file) => fs.readFileSync(file, "utf8");
+test("ordinary Vibe and contextual names pass through byte-for-byte", () => {
+  const source = [
+    'const tool = {server: "secret"}',
+    "schema X { tool: string }",
+    "export effect function prompt(n: number) { return try succeed(n) }",
+    '/* tool ignored "x" { } */',
+    "const template = " +
+      String.fromCharCode(96) +
+      'tool x "brace" { }' +
+      String.fromCharCode(96),
+  ].join("\r\n");
+  const r = lower({ source, fileName: "pure.mcp" });
+  assert.equal(r.code, source);
+  assert.deepEqual(r.diagnostics, []);
 });
-test("every VIP-84 segment reproduces its source substring, including CRLF and shifted same-line code",()=>{
-  for(const f of fs.readdirSync("examples")){
-    const source=read("examples/"+f).replaceAll("\n","\r\n");
-    const r=lower({source,fileName:f}), before=source.split("\n"),after=r.code.split("\n");
-    assert.equal(before.length,after.length);assert.deepEqual(r.diagnostics,[]);
-    for(const {source:s,lowered:l} of r.segments){
-      assert.equal(l.line,s.line);
-      assert.equal(after[l.line-1].slice(l.column-1,l.column-1+l.length),before[s.line-1].slice(s.column-1,s.column-1+s.length));
+test("every VIP-84 segment reproduces its source substring, including CRLF and shifted same-line code", () => {
+  for (const f of fs.readdirSync("examples")) {
+    const source = read("examples/" + f).replaceAll("\n", "\r\n");
+    const r = lower({ source, fileName: f }),
+      before = source.split("\n"),
+      after = r.code.split("\n");
+    assert.equal(before.length, after.length);
+    assert.deepEqual(r.diagnostics, []);
+    for (const { source: s, lowered: l } of r.segments) {
+      assert.equal(l.line, s.line);
+      assert.equal(
+        after[l.line - 1].slice(l.column - 1, l.column - 1 + l.length),
+        before[s.line - 1].slice(s.column - 1, s.column - 1 + s.length),
+      );
     }
-    assert.ok(r.segments.some(({source:s})=>before[s.line-1].includes("return")));
+    assert.ok(
+      r.segments.some(({ source: s }) => before[s.line - 1].includes("return")),
+    );
   }
 });
-for(const [file,expected] of Object.entries({host:"MV1001",methods:"MV1002",policy:"MV1003",secret:"MV1004",unlisted:"MV1004",env:"EK",node:"EK",throw:"EK0401",type:"TS2322"})){
-  test("compiler refuses "+file,()=>{
-    const name="test/fixtures/bad-"+file+".mcp",r=cli("check",name);
-    assert.notEqual(r.status,0);assert.ok(r.stderr.includes(expected),r.stderr);assert.ok(r.stderr.includes(name+"("),r.stderr);
-    if(file==="type")assert.match(r.stderr,/bad-type\.mcp\(7,11\).*TS2322/);
+for (const [file, expected] of Object.entries({
+  host: "MV1001",
+  methods: "MV1002",
+  policy: "MV1003",
+  secret: "MV1004",
+  unlisted: "MV1004",
+  env: "EK",
+  node: "EK",
+  throw: "EK0401",
+  type: "TS2322",
+})) {
+  test("compiler refuses " + file, () => {
+    const name = "test/fixtures/bad-" + file + ".mcp",
+      r = cli("check", name);
+    assert.notEqual(r.status, 0);
+    assert.ok(r.stderr.includes(expected), r.stderr);
+    assert.ok(r.stderr.includes(name + "("), r.stderr);
+    if (file === "type")
+      assert.match(r.stderr, /bad-type\.mcp\(7,11\).*TS2322/);
   });
 }
-test("only exact HTTPS DNS audiences are accepted",()=>{
-  const source=read("test/fixtures/bad-host.mcp");
-  for(const host of ["*","http://api.example.com","api.example.com:8080","127.0.0.1","api.example.com/route"]){
-    assert.ok(lower({source:source.replace("*.example.com",host)}).diagnostics.some(d=>d.code==="MV1001"));
+test("only exact HTTPS DNS audiences are accepted", () => {
+  const source = read("test/fixtures/bad-host.mcp");
+  for (const host of [
+    "*",
+    "http://api.example.com",
+    "api.example.com:8080",
+    "127.0.0.1",
+    "api.example.com/route",
+  ]) {
+    assert.ok(
+      lower({ source: source.replace("*.example.com", host) }).diagnostics.some(
+        (d) => d.code === "MV1001",
+      ),
+    );
   }
 });
-test("references inside interpolations are checked while ordinary property names remain contextual",()=>{
-  const source=read("test/fixtures/bad-secret.mcp");
-  const quote=String.fromCharCode(96);
-  const interpolated=source.replace("secrets.MISSING",quote+"key="+"$"+"{secrets.MISSING}"+quote);
-  assert.ok(lower({source:interpolated}).diagnostics.some(d=>d.code==="MV1004"&&d.line===7));
-  assert.deepEqual(lower({source:source.replace("secrets.MISSING","input.secrets")}).diagnostics,[]);
+test("references inside interpolations are checked while ordinary property names remain contextual", () => {
+  const source = read("test/fixtures/bad-secret.mcp");
+  const quote = String.fromCharCode(96);
+  const interpolated = source.replace(
+    "secrets.MISSING",
+    quote + "key=" + "$" + "{secrets.MISSING}" + quote,
+  );
+  assert.ok(
+    lower({ source: interpolated }).diagnostics.some(
+      (d) => d.code === "MV1004" && d.line === 7,
+    ),
+  );
+  assert.deepEqual(
+    lower({ source: source.replace("secrets.MISSING", "input.secrets") })
+      .diagnostics,
+    [],
+  );
 });

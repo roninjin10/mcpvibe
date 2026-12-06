@@ -1,0 +1,126 @@
+{
+  "server": {
+    "name": "StripeGateway",
+    "version": "1.0.0",
+    "transport": "stdio",
+    "defaultPolicy": "deny"
+  },
+  "policy": {
+    "allow": [
+      "net:get:api.stripe.com",
+      "net:post:api.stripe.com"
+    ],
+    "deny": []
+  },
+  "egress": [],
+  "secrets": [
+    {
+      "name": "STRIPE_KEY",
+      "hosts": [
+        "api.stripe.com"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "header": "authorization",
+      "prefix": "Bearer "
+    }
+  ],
+  "tools": [
+    {
+      "name": "payment",
+      "symbol": "Mv_tool_payment",
+      "description": "Look up a Stripe payment intent",
+      "capabilities": [
+        "net:get:api.stripe.com"
+      ],
+      "secrets": [
+        "STRIPE_KEY"
+      ],
+      "timeoutMs": 10000,
+      "tier": "read",
+      "input": "Mv_tool_paymentInput",
+      "output": "Mv_tool_paymentOutput",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^pi_[a-zA-Z0-9]{1,80}$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "refund",
+      "symbol": "Mv_tool_refund",
+      "description": "Submit a confirmed refund for a payment intent",
+      "capabilities": [
+        "net:post:api.stripe.com"
+      ],
+      "secrets": [
+        "STRIPE_KEY"
+      ],
+      "timeoutMs": 10000,
+      "tier": "irreversible",
+      "input": "Mv_tool_refundInput",
+      "output": "Mv_tool_refundOutput",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "payment": {
+            "type": "string",
+            "pattern": "^pi_[a-zA-Z0-9]{1,80}$"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "payment",
+          "confirmed"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "receipt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [],
+  "prompts": [],
+  "audit": {
+    "sink": "stderr",
+    "format": "jsonl",
+    "beforeEgress": true
+  }
+}

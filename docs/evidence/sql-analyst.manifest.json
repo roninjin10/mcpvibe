@@ -1,0 +1,85 @@
+{
+  "server": {
+    "name": "SalesAnalyst",
+    "version": "1.0.0",
+    "transport": "http",
+    "path": "/mcp",
+    "defaultPolicy": "deny"
+  },
+  "policy": {
+    "allow": [
+      "sql:read:sales"
+    ],
+    "deny": []
+  },
+  "egress": [],
+  "secrets": [],
+  "tools": [
+    {
+      "name": "topSales",
+      "symbol": "Mv_tool_topSales",
+      "description": "Read the largest sales from the analytics database",
+      "capabilities": [
+        "sql:read:sales"
+      ],
+      "secrets": [],
+      "timeoutMs": 5000,
+      "tier": "read",
+      "input": "Mv_tool_topSalesInput",
+      "output": "Mv_tool_topSalesOutput",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          }
+        },
+        "required": [
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "amount_cents": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "id",
+                "amount_cents"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "rows"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [],
+  "prompts": [],
+  "audit": {
+    "sink": "stderr",
+    "format": "jsonl",
+    "beforeEgress": true
+  }
+}

@@ -18,6 +18,13 @@
     },
     {
       "method": "GET",
+      "path": "/v1/payment_intents/pi_error",
+      "form": "",
+      "authorized": true,
+      "sni": "api.stripe.com"
+    },
+    {
+      "method": "GET",
       "path": "/probe",
       "form": "",
       "authorized": true,

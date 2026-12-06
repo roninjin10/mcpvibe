@@ -9,7 +9,10 @@
     "mcpvibe": "./bin/mcpvibe.mjs"
   },
   "exports": {
-    "./compiler": "./src/compiler.mjs"
+    "./compiler": {
+      "types": "./src/compiler.d.mts",
+      "default": "./src/compiler.mjs"
+    }
   },
   "files": [
     "bin",
@@ -23,7 +26,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "examples": "node bin/mcpvibe.mjs build examples/*.mcp"
+    "examples": "node bin/mcpvibe.mjs build examples/*.mcp",
+    "evidence": "node scripts/evidence.mjs"
   },
   "dependencies": {
     "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",

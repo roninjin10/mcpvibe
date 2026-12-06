@@ -1,0 +1,148 @@
+{
+  "server": {
+    "name": "WorkspaceReader",
+    "version": "1.0.0",
+    "transport": "stdio",
+    "defaultPolicy": "deny"
+  },
+  "policy": {
+    "allow": [
+      "fs:read:/workspace/**"
+    ],
+    "deny": [
+      "fs:read:/workspace/secrets/**",
+      "fs:read:*/.env*",
+      "fs:read:*/.env*/**"
+    ]
+  },
+  "egress": [],
+  "secrets": [],
+  "tools": [
+    {
+      "name": "search",
+      "symbol": "Mv_tool_search",
+      "description": "Find matching lines in one workspace file",
+      "capabilities": [
+        "fs:read:/workspace/**"
+      ],
+      "secrets": [],
+      "timeoutMs": 5000,
+      "tier": "read",
+      "input": "Mv_tool_searchInput",
+      "output": "Mv_tool_searchOutput",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "needle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "needle"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "name": "guide",
+      "symbol": "Mv_resource_guide",
+      "uri": "workspace://guide/{id}",
+      "capabilities": [
+        "fs:read:/workspace/**"
+      ],
+      "secrets": [],
+      "timeoutMs": 5000,
+      "input": "Mv_resource_guideInput",
+      "output": "Mv_resource_guideOutput",
+      "tier": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "name": "review",
+      "symbol": "Mv_prompt_review",
+      "description": "Prepare a scoped code review",
+      "capabilities": [],
+      "secrets": [],
+      "timeoutMs": 5000,
+      "input": "Mv_prompt_reviewInput",
+      "output": "Mv_prompt_reviewOutput",
+      "tier": "read",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "audit": {
+    "sink": "stderr",
+    "format": "jsonl",
+    "beforeEgress": true
+  }
+}

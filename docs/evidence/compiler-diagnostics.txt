@@ -1,0 +1,35 @@
+$ mcpvibe check test/fixtures/bad-env.mcp
+test/fixtures/bad-env.mcp(7,21): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+  In a .vibe file process is platform code: with those types installed it is EK4402, because VibeLang code does not use the platform directly.
+  Use Config, from the prelude:   try Config.String("NAME")
+
+
+$ mcpvibe check test/fixtures/bad-host.mcp
+test/fixtures/bad-host.mcp(10,14): MV1001 Expected 1–16 exact lowercase HTTPS DNS hosts
+
+$ mcpvibe check test/fixtures/bad-methods.mcp
+test/fixtures/bad-methods.mcp(10,41): MV1002 Expected GET or POST methods
+
+$ mcpvibe check test/fixtures/bad-node.mcp
+test/fixtures/bad-node.mcp(1,8): error EK4402: fs from node:fs is platform code, which a .vibe file does not import as a value.
+  Use the FileSystem service:   try (try FileSystem.FileSystem).readFileString(path)
+  Provide it in main with NodeServices.layer from "@effect/platform-node", or BunServices.layer from "@effect/platform-bun".
+test/fixtures/bad-node.mcp(1,16): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
+
+
+$ mcpvibe check test/fixtures/bad-policy.mcp
+test/fixtures/bad-policy.mcp(2,1): MV1003 Declare tier and capabilities, or readonly
+
+$ mcpvibe check test/fixtures/bad-secret.mcp
+test/fixtures/bad-secret.mcp(7,21): MV1004 Secret MISSING must be bound and listed on this handler
+
+$ mcpvibe check test/fixtures/bad-throw.mcp
+test/fixtures/bad-throw.mcp(10,21): error EK0401: A 'throw' is not allowed outside effect code: synchronous VibeLang code never throws. Make the function 'effect' (its 'throw' becomes 'Effect.fail'), or keep JavaScript's throw in a 'module' block with '@throws' on the function.
+
+
+$ mcpvibe check test/fixtures/bad-type.mcp
+test/fixtures/bad-type.mcp(7,11): error TS2322: Type 'string' is not assignable to type 'number'.
+
+
+$ mcpvibe check test/fixtures/bad-unlisted.mcp
+test/fixtures/bad-unlisted.mcp(7,21): MV1004 Secret MISSING must be bound and listed on this handler
