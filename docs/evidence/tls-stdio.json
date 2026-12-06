@@ -1,0 +1,28 @@
+{
+  "peerCertificate": "api.stripe.com",
+  "loopback": true,
+  "observed": [
+    {
+      "method": "GET",
+      "path": "/v1/payment_intents/pi_example",
+      "form": "",
+      "authorized": true,
+      "sni": "api.stripe.com"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/refunds",
+      "form": "payment_intent=pi_example",
+      "authorized": true,
+      "sni": "api.stripe.com"
+    },
+    {
+      "method": "GET",
+      "path": "/probe",
+      "form": "",
+      "authorized": true,
+      "sni": "api.stripe.com"
+    }
+  ],
+  "deniedRequestsReachedPeer": 0
+}

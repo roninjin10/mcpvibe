@@ -1,0 +1,33 @@
+server BoundaryChecks { version "1"; transport stdio; defaultPolicy deny }
+secret STRIPE_KEY { hosts ["api.stripe.com"]; methods [GET]; header "authorization" prefix "Bearer " }
+capability allow ["net:get:api.stripe.com","net:get:evil.example.com","net:post:api.stripe.com"] deny []
+
+tool probe "Inspect a scoped placeholder and exercise its bound HTTPS audience" {
+  tier "write"; capabilities ["net:get:api.stripe.com","net:get:evil.example.com","net:post:api.stripe.com"]; secrets [STRIPE_KEY]
+  input { url: string; method: "GET" | "POST" }
+  output { placeholder: string; body: string }
+  run(input) {
+    const key = secrets.STRIPE_KEY
+    return { placeholder: key, body: try gateway.request(key, input.method, input.url) }
+  }
+}
+
+tool scope "Try an operation outside the handler ceiling" {
+  readonly
+  input {}
+  output { text: string }
+  run(input) { return { text: try gateway.request(null, "GET", "https://api.stripe.com") } }
+}
+
+tool spin "Exercise a non-yielding computation deadline" {
+  readonly; timeout "1 second"
+  input {}; output { text: string }
+  run(input) { while (true) {} return { text: "done" } }
+}
+
+tool reject "Report a declared domain error" {
+  readonly
+  input { id: string }; output { text: string }
+  errors { id: string }
+  run(input) { throw new Mv_tool_rejectError({ id: input.id }) }
+}

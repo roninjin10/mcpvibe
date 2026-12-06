@@ -1,0 +1,304 @@
+{
+  "wire": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "wire-test",
+            "version": "1"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {},
+            "resources": {},
+            "prompts": {}
+          },
+          "serverInfo": {
+            "name": "SalesAnalyst",
+            "version": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "status": 202,
+      "receive": null
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": 2
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "rowsJson": "[{\"id\":2,\"amount_cents\":425},{\"id\":3,\"amount_cents\":200}]"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"rowsJson\":\"[{\\\"id\\\":2,\\\"amount_cents\\\":425},{\\\"id\\\":3,\\\"amount_cents\\\":200}]\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": 0
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": 51
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": 1.5
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": "2"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "topSales",
+          "arguments": {
+            "limit": 1,
+            "sql": "SELECT 1"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "audit": [
+    {
+      "event": "mcpvibe",
+      "phase": "listening",
+      "port": 40949,
+      "path": "/mcp"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "sql:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "topSales",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    }
+  ]
+}

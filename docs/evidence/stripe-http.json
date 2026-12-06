@@ -1,0 +1,244 @@
+{
+  "wire": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "wire-test",
+            "version": "1"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {},
+            "resources": {},
+            "prompts": {}
+          },
+          "serverInfo": {
+            "name": "StripeGateway",
+            "version": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "status": 202,
+      "receive": null
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "payment",
+          "arguments": {
+            "id": "pi_example"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "receipt": "echo Bearer vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033 encoded vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033U="
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033 encoded vibe-secret-72ed1e22741963e4a3bc2886b64834a7c8ed2d6ac6a6e0f08124a6b7d88de033U=\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "payment",
+          "arguments": {
+            "id": "invalid"
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "refund",
+          "arguments": {
+            "payment": "pi_example",
+            "confirmed": false
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "refund",
+          "arguments": {
+            "payment": "pi_example",
+            "confirmed": true
+          }
+        }
+      },
+      "status": 200,
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "receipt": "echo Bearer vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016 encoded vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016U="
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016 encoded vibe-secret-344165d4230632d3a527aceefdbb8b379c614aeb57c9d1197c57b45b5ce98016U=\"}"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "audit": [
+    {
+      "event": "mcpvibe",
+      "phase": "listening",
+      "port": 44505,
+      "path": "/mcp"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "egress",
+      "host": "api.stripe.com",
+      "method": "GET",
+      "outcome": "forwarded",
+      "secrets": [
+        "STRIPE_KEY"
+      ]
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "payment",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "refund",
+      "tier": "irreversible",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "refund",
+      "tier": "irreversible",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "refund",
+      "tier": "irreversible",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "refund",
+      "tier": "irreversible",
+      "phase": "egress",
+      "host": "api.stripe.com",
+      "method": "POST",
+      "outcome": "forwarded",
+      "secrets": [
+        "STRIPE_KEY"
+      ]
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "refund",
+      "tier": "irreversible",
+      "phase": "finish",
+      "outcome": "ok"
+    }
+  ]
+}

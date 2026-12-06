@@ -1,0 +1,643 @@
+{
+  "wire": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "wire-test",
+            "version": "1"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {},
+            "resources": {},
+            "prompts": {}
+          },
+          "serverInfo": {
+            "name": "WorkspaceReader",
+            "version": "1.0.0"
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "receive": null
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/list"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "tools": [
+            {
+              "name": "search",
+              "description": "Find matching lines in one workspace file",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "needle": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "needle"
+                ],
+                "additionalProperties": false
+              },
+              "outputSchema": {
+                "type": "object",
+                "properties": {
+                  "matches": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "matches"
+                ],
+                "additionalProperties": false
+              },
+              "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "openWorldHint": false
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/guide.md",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "matches": [
+              "needle one"
+            ]
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"matches\":[\"needle one\"]}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "needle": 1
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/guide.md",
+            "needle": "needle",
+            "other": true
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"invalid_arguments\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/secrets/hidden",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/.env.local",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/../tmp/x",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/etc/passwd",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "tools/call",
+        "params": {
+          "name": "search",
+          "arguments": {
+            "path": "/workspace/indirect",
+            "needle": "needle"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "method": "resources/list"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "resources": []
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "method": "resources/templates/list"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "resourceTemplates": [
+            {
+              "uriTemplate": "workspace://guide/{id}",
+              "name": "guide",
+              "mimeType": "text/plain"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "method": "resources/read",
+        "params": {
+          "uri": "workspace://guide/guide"
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": {
+          "contents": [
+            {
+              "uri": "workspace://guide/guide",
+              "mimeType": "text/plain",
+              "text": "needle one\nsecond line\n"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "method": "prompts/list"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "result": {
+          "prompts": [
+            {
+              "name": "review",
+              "description": "Prepare a scoped code review",
+              "arguments": [
+                {
+                  "name": "file",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "method": "prompts/get",
+        "params": {
+          "name": "review",
+          "arguments": {
+            "file": "guide.md"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 15,
+        "result": {
+          "description": "Prepare a scoped code review",
+          "messages": [
+            {
+              "role": "user",
+              "content": {
+                "type": "text",
+                "text": "Review guide.md using the workspace search tool."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": "{",
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": null,
+        "error": {
+          "code": -32700,
+          "message": "Parse error"
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "method": "ping"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 16,
+        "result": {}
+      }
+    }
+  ],
+  "audit": [
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "invalid_arguments"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "search",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "guide",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "guide",
+      "tier": "read",
+      "phase": "operation",
+      "operation": "fs:read",
+      "outcome": "allowed"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "guide",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "review",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "review",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "ok"
+    }
+  ]
+}

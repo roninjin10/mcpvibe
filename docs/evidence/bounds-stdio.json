@@ -1,0 +1,420 @@
+{
+  "wire": [
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "initialize",
+        "params": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {},
+          "clientInfo": {
+            "name": "wire-test",
+            "version": "1"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "result": {
+          "protocolVersion": "2025-11-25",
+          "capabilities": {
+            "tools": {},
+            "resources": {},
+            "prompts": {}
+          },
+          "serverInfo": {
+            "name": "BoundaryChecks",
+            "version": "1"
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "method": "notifications/initialized"
+      },
+      "receive": null
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "probe",
+          "arguments": {
+            "url": "https://api.stripe.com/probe",
+            "method": "GET"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "isError": false,
+          "structuredContent": {
+            "placeholder": "vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf",
+            "body": "echo Bearer vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf encoded vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cfU="
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"placeholder\":\"vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf\",\"body\":\"echo Bearer vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cf encoded vibe-secret-29dfb79f6bebc15723dc66f4c3fcbac4ada7c60f4894e2980f46ffa7019698cfU=\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "method": "tools/call",
+        "params": {
+          "name": "probe",
+          "arguments": {
+            "url": "https://evil.example.com/",
+            "method": "GET"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "method": "tools/call",
+        "params": {
+          "name": "probe",
+          "arguments": {
+            "url": "http://api.stripe.com",
+            "method": "GET"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "method": "tools/call",
+        "params": {
+          "name": "probe",
+          "arguments": {
+            "url": "https://api.stripe.com:444/",
+            "method": "GET"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "method": "tools/call",
+        "params": {
+          "name": "probe",
+          "arguments": {
+            "url": "https://api.stripe.com",
+            "method": "POST"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "method": "tools/call",
+        "params": {
+          "name": "scope",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"permission_denied\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "method": "tools/call",
+        "params": {
+          "name": "reject",
+          "arguments": {
+            "id": "r1"
+          }
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"declared_error\",\"detail\":{\"_tag\":\"Mv_tool_rejectError\",\"id\":\"r1\"}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "method": "tools/call",
+        "params": {
+          "name": "spin",
+          "arguments": {}
+        }
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "isError": true,
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"code\":\"timeout\"}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "send": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "method": "ping"
+      },
+      "receive": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {}
+      }
+    }
+  ],
+  "audit": [
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "egress",
+      "host": "api.stripe.com",
+      "method": "GET",
+      "outcome": "forwarded",
+      "secrets": [
+        "STRIPE_KEY"
+      ]
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "finish",
+      "outcome": "ok"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "probe",
+      "tier": "write",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scope",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scope",
+      "tier": "read",
+      "phase": "operation",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "scope",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "permission_denied"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "reject",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "reject",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "declared_error"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "spin",
+      "tier": "read",
+      "phase": "start"
+    },
+    {
+      "event": "mcpvibe",
+      "handler": "spin",
+      "tier": "read",
+      "phase": "finish",
+      "outcome": "timeout"
+    }
+  ]
+}
