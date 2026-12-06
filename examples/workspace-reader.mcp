@@ -1,0 +1,27 @@
+server WorkspaceReader { version "1.0.0"; transport stdio; defaultPolicy deny }
+capability allow ["fs:read:/workspace/**"] deny ["fs:read:/workspace/secrets/**", "fs:read:*/.env*", "fs:read:*/.env*/**"]
+
+tool search "Find matching lines in one workspace file" {
+  tier "read"; capabilities ["fs:read:/workspace/**"]
+  input { path: string; needle: string }
+  output { matches: string[] }
+  run(input) {
+    const text = try gateway.read(input.path)
+    return { matches: text.split("\n").filter(line => line.includes(input.needle)).slice(0, 40) }
+  }
+}
+
+resource "workspace://guide/{id}" as guide {
+  capabilities ["fs:read:/workspace/**"]
+  input { id: string where /^[a-zA-Z0-9_-]+$/ }
+  output { text: string }
+  run(input) {
+    return { text: try gateway.read("/workspace/" + input.id + ".md") }
+  }
+}
+
+prompt review "Prepare a scoped code review" {
+  input { file: string }
+  output { text: string }
+  run(input) { return { text: "Review " + input.file + " using the workspace search tool." } }
+}
