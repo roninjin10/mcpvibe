@@ -1,0 +1,37 @@
+{
+  "name": "mcpvibe",
+  "version": "0.1.0",
+  "description": "Capability-gated MCP servers in VibeLang",
+  "type": "module",
+  "license": "MIT",
+  "repository": "github:roninjin10/mcpvibe",
+  "bin": {
+    "mcpvibe": "./bin/mcpvibe.mjs"
+  },
+  "exports": {
+    "./compiler": "./src/compiler.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "SKILL.md",
+    "docs/language.md",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=24.11"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "examples": "node bin/mcpvibe.mjs build examples/*.mcp"
+  },
+  "dependencies": {
+    "effect": "4.2.0",
+    "vibelang": "0.0.16",
+    "vibelang-runtime": "0.0.16",
+    "esbuild": "0.28.2"
+  },
+  "devDependencies": {
+    "@types/node": "24"
+  }
+}
