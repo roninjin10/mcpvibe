@@ -13,13 +13,20 @@ globalThis.gateway = Object.freeze({
   sales:limit=>invoke("sales",[limit])
 });
 function document(schema) {
+  if(schema.ast._tag==="Objects" && !schema.ast.propertySignatures.length && !schema.ast.indexSignatures.length)
+    return {type:"object",properties:{},additionalProperties:false};
   const d=Schema.toJsonSchemaDocument(schema);
   function strict(node){
     if(!node||typeof node!=="object")return;
     if(node.type==="object"&&node.properties&&node.additionalProperties===true)node.additionalProperties=false;
     for(const v of Object.values(node))strict(v);
   }
-  const json={...d.schema,...(Object.keys(d.definitions).length?{$defs:d.definitions}:{})};
+  let root=d.schema;
+  const visited=new Set();
+  while(root?.$ref?.startsWith("#/$defs/")&&!visited.has(root)){
+    visited.add(root);const target=d.definitions[root.$ref.slice(8)];if(!target)break;root=target;
+  }
+  const json={...root,...(Object.keys(d.definitions).length?{$defs:d.definitions}:{})};
   strict(json);
   return json;
 }

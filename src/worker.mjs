@@ -22,17 +22,28 @@ async function execute(){
     return ctx.newString(new TextDecoder().decode(bytes.subarray(0,Atomics.load(words,1))));
   });
   ctx.setProp(ctx.global,"__broker",broker);broker.dispose();
-  function evalCode(code){
-    const r=ctx.evalCode(code);
+  function evalCode(code,context=ctx){
+    const r=context.evalCode(code);
     if(r.error){
       // Build diagnostics have no vault. Runtime errors never carry guest text.
       let message="handler_failed";
-      if(payload.describe)message=String(ctx.dump(r.error)?.message??"schema evaluation failed").slice(0,240);
+      if(payload.describe)message=String(context.dump(r.error)?.message??"schema evaluation failed").slice(0,240);
       r.error.dispose();throw Error(message);
     }
     return r.value;
   }
+  const verifier=payload.describe?null:runtime.newContext();
+  function accepts(schema,value){
+    const data=JSON.stringify([schema,value]);
+    const checked=evalCode("Wire.accepts(...JSON.parse("+JSON.stringify(data)+"))",verifier);
+    try{return verifier.dump(checked)===true;}finally{checked.dispose();}
+  }
   try {
+    if(verifier){
+      evalCode(shims,verifier).dispose();
+      evalCode(MCPVIBE_VERIFIER,verifier).dispose();
+      if(!accepts(payload.handler.inputSchema,payload.args))return {ok:false,code:"invalid_arguments"};
+    }
     evalCode(shims).dispose();
     evalCode(guest).dispose();
     const data=JSON.stringify(payload);
@@ -44,13 +55,18 @@ async function execute(){
       if(ctx.typeof(out)==="string"){
         const result=ctx.getString(out);out.dispose();
         if(result.length>262144)throw Error("response_limit");
-        return JSON.parse(result);
+        const parsed=JSON.parse(result);
+        if(verifier && parsed?.ok===true && !accepts(payload.handler.valueSchema??payload.handler.outputSchema,parsed.value))
+          return {ok:false,code:"invalid_output"};
+        if(verifier && parsed?.detail!==undefined && (!payload.handler.errorSchema||!accepts(payload.handler.errorSchema,parsed.detail)))
+          return {ok:false,code:"invalid_output"};
+        return parsed;
       }
       out.dispose();evalCode("__tick()").dispose();
       if(!jobs.value)await new Promise(resolve=>setTimeout(resolve,2));
     }
     throw Error("timeout");
-  } finally {ctx.dispose();runtime.dispose();}
+  } finally {verifier?.dispose();ctx.dispose();runtime.dispose();}
 }
 // Timers run only while this request's bounded guest is alive.
 const shims = '(' + function(){

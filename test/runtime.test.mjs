@@ -77,7 +77,7 @@ for(const transport of ["stdio","http"]){
     record(c,"workspace-"+transport);
   });
   test(transport+" uses TLS, binds real headers, scrubs raw and base64 echoes and refuses foreign audiences",{timeout:30000},async t=>{
-    const env={STRIPE_KEY:key,TEST_TLS_PORT:String(tls.address().port),NODE_EXTRA_CA_CERTS:tmp+"/cert"};
+    const env={MCPVIBE_WORKSPACE:workspace,STRIPE_KEY:key,TEST_TLS_PORT:String(tls.address().port),NODE_EXTRA_CA_CERTS:tmp+"/cert"};
     const c=await connect(t,bundle(paths[0]),transport,env,true);
     const before=observed.length;
     const receipt=success(await c.call("payment",{id:"pi_example"})).receipt;
@@ -99,6 +99,12 @@ for(const transport of ["stdio","http"]){
     assert.equal(observed.length,count);
     const rejected=await b.call("reject",{id:"r1"});failure(rejected,"declared_error");assert.equal(JSON.parse(rejected.content[0].text).detail.id,"r1");
     failure(await b.call("spin",{}),"timeout");assert.deepEqual((await b.rpc("ping")).result,{});
+    assert.ok(b.audit.some(e=>e.handler==="spin"&&e.outcome==="allowed"));
+    assert.deepEqual(success(await b.call("scalar",{})),{result:"ready"});
+    failure(await b.call("scalar",{unexpected:true}),"invalid_arguments");
+    failure(await b.call("wrongOutput",{}),"invalid_output");
+    failure(await b.call("budget",{}),"request_limit");
+    assert.equal(b.audit.filter(e=>e.handler==="budget"&&e.outcome==="allowed").length,32);
     record(b,"bounds-"+transport);
     save("tls-"+transport+".json",JSON.stringify({peerCertificate:"api.stripe.com",loopback:true,observed:observed.slice(before),deniedRequestsReachedPeer:observed.length-count},null,2)+"\n");
   });

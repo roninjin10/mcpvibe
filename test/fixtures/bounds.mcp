@@ -1,6 +1,6 @@
 server BoundaryChecks { version "1"; transport stdio; defaultPolicy deny }
 secret STRIPE_KEY { hosts ["api.stripe.com"]; methods [GET]; header "authorization" prefix "Bearer " }
-capability allow ["net:get:api.stripe.com","net:get:evil.example.com","net:post:api.stripe.com"] deny []
+capability allow ["fs:read:/workspace/guide.md","net:get:api.stripe.com","net:get:evil.example.com","net:post:api.stripe.com"] deny []
 
 tool probe "Inspect a scoped placeholder and exercise its bound HTTPS audience" {
   tier "write"; capabilities ["net:get:api.stripe.com","net:get:evil.example.com","net:post:api.stripe.com"]; secrets [STRIPE_KEY]
@@ -20,9 +20,9 @@ tool scope "Try an operation outside the handler ceiling" {
 }
 
 tool spin "Exercise a non-yielding computation deadline" {
-  readonly; timeout "1 second"
+  tier "read"; capabilities ["fs:read:/workspace/guide.md"]; timeout "2 seconds"
   input {}; output { text: string }
-  run(input) { while (true) {} return { text: "done" } }
+  run(input) { try gateway.read("/workspace/guide.md"); while (true) {} return { text: "done" } }
 }
 
 tool reject "Report a declared domain error" {
@@ -30,4 +30,23 @@ tool reject "Report a declared domain error" {
   input { id: string }; output { text: string }
   errors Rejected { id: string }
   run(input) { throw new Rejected({ id: input.id }) }
+}
+
+tool scalar "Return a scalar schema value" {
+  readonly; input {}; output string
+  run(input) { return "ready" }
+}
+
+tool wrongOutput "Exercise the independent output contract" {
+  readonly; input {}; output { ok: boolean }
+  run(input) { return { ok: "invalid" as unknown as boolean } }
+}
+
+tool budget "Exercise the per-call broker operation bound" {
+  tier "read"; capabilities ["fs:read:/workspace/guide.md"]
+  input {}; output { text: string }
+  run(input) {
+    for (let i = 0; i < 33; i++) { try gateway.read("/workspace/guide.md") }
+    return { text: "done" }
+  }
 }

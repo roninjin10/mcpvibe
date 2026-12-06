@@ -61,7 +61,8 @@ function router(m,worker,guest){
         if(!h)return error(id,-32602,"Unknown tool");
         const r=await invoke(h,p.arguments===undefined?{}:p.arguments);
         if(!r.ok)return ok({isError:true,content:[content(stringify({code:r.code,...(r.detail?{detail:r.detail}:{})}))]});
-        return ok({isError:false,structuredContent:r.value,content:[content(stringify(r.value))]});
+        const value=h.valueSchema?{result:r.value}:r.value;
+        return ok({isError:false,structuredContent:value,content:[content(stringify(value))]});
       }
       case "resources/list":return ok({resources:m.resources.filter(h=>!h.uri.includes("{")).map(h=>({uri:h.uri,name:h.name,mimeType:"text/plain"}))});
       case "resources/templates/list":return ok({resourceTemplates:m.resources.filter(h=>h.uri.includes("{")).map(h=>({uriTemplate:h.uri,name:h.name,mimeType:"text/plain"}))});

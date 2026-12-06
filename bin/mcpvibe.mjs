@@ -50,10 +50,18 @@ async function compile(file,cmd){
       ';export function execute(p){return p.describe?describe(program,p.handlers):run(program,p.handler,p.args,p.keys)}';
     const guest=await bundle({stdin:{contents:entry,resolveDir:root},platform:"browser",format:"iife",globalName:"McpGuest",
       nodePaths:[path.join(root,"node_modules")]});
-    const worker=await bundle({entryPoints:[path.join(root,"src/worker.mjs")],platform:"node",format:"cjs"});
+    const verifier=await bundle({entryPoints:[path.join(root,"src/validate-wire.mjs")],platform:"browser",format:"iife",globalName:"Wire"});
+    const worker=await bundle({define:{MCPVIBE_VERIFIER:json(verifier)},entryPoints:[path.join(root,"src/worker.mjs")],platform:"node",format:"cjs"});
     const all=handlers(m);
     const schemas=await isolated(worker,guest,{describe:true,handlers:all},Date.now()+10000,()=>({ok:false,code:"permission_denied"}));
-    all.forEach((h,i)=>Object.assign(h,schemas[i]));
+    all.forEach((h,i)=>{
+      Object.assign(h,schemas[i]);
+      if(h.inputSchema.type!=="object")throw Error(h.name+" requires an object input schema");
+      if(m.tools.includes(h)&&h.outputSchema.type!=="object"){
+        h.valueSchema=h.outputSchema;
+        h.outputSchema={type:"object",properties:{result:h.valueSchema},required:["result"],additionalProperties:false,...(h.valueSchema.$defs?{$defs:h.valueSchema.$defs}:{})};
+      }
+    });
     m.audit={sink:"stderr",format:"jsonl",beforeEgress:true};
     if(cmd==="inspect"){console.log(json(m,null,2));return;}
     const relative=path.relative(process.cwd(),abs);
