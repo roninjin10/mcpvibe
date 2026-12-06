@@ -38,6 +38,7 @@ before(async()=>{
   tls=https.createServer({key:fs.readFileSync(tmp+"/key"),cert:fs.readFileSync(tmp+"/cert")},async(req,res)=>{
     let form="";for await(const chunk of req)form+=chunk;
     observed.push({method:req.method,path:req.url,form,authorized:req.headers.authorization==="Bearer "+key,sni:req.socket.servername});
+    if(req.url.endsWith("/pi_error"))res.statusCode=502;
     const raw=req.headers.authorization;
     res.setHeader("content-type","text/plain");res.setHeader("x-echo",raw);
     res.write("echo "+raw.slice(0,16));res.end(raw.slice(16)+" encoded "+Buffer.from(key).toString("base64"));
@@ -89,6 +90,9 @@ for(const transport of ["stdio","http"]){
       {method:"GET",path:"/v1/payment_intents/pi_example",form:"",authorized:true,sni:"api.stripe.com"},
       {method:"POST",path:"/v1/refunds",form:"payment_intent=pi_example",authorized:true,sni:"api.stripe.com"}]);
     assert.ok(c.audit.some(x=>x.phase==="egress"&&x.outcome==="forwarded"&&x.secrets.includes("STRIPE_KEY")));
+    const upstream=await c.call("payment",{id:"pi_error"});
+    assert.ok(upstream.isError);
+    assert.ok(["upstream_error","operation_failed"].includes(JSON.parse(upstream.content[0].text).code));
     record(c,"stripe-"+transport);
     const b=await connect(t,bundle(paths[3]),transport,env,true);
     const probe=(url,method="GET")=>b.call("probe",{url,method});
@@ -105,6 +109,8 @@ for(const transport of ["stdio","http"]){
     failure(await b.call("wrongOutput",{}),"invalid_output");
     failure(await b.call("budget",{}),"request_limit");
     assert.equal(b.audit.filter(e=>e.handler==="budget"&&e.outcome==="allowed").length,32);
+    success(await b.call("cleanup",{}));
+    assert.ok(b.audit.some(e=>e.handler==="cleanup"&&e.operation==="fs:read"&&e.outcome==="allowed"));
     record(b,"bounds-"+transport);
     save("tls-"+transport+".json",JSON.stringify({peerCertificate:"api.stripe.com",loopback:true,observed:observed.slice(before),deniedRequestsReachedPeer:observed.length-count},null,2)+"\n");
   });

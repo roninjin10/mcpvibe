@@ -74,13 +74,13 @@ function fetchBound(egress,binding,token,method,url,form){
     if(form!=null)req=Http.bodyText(req,form,"application/x-www-form-urlencoded");
     if(binding)req=Http.setHeader(req,binding.header,binding.prefix+token);
     const response=yield* egress.execute(req);
-    if(response.status<200||response.status>=300)return yield* Effect.fail(Error("upstream_error"));
     const chunks=[];let total=0;
     yield* Stream.runForEach(response.body,chunk=>{
       total+=chunk.length;
       if(total>limit)return Effect.fail(Error("response_limit"));
       chunks.push(chunk);return Effect.void;
     });
+    if(response.status<200||response.status>=300)return yield* Effect.fail(Error("upstream_error"));
     return Buffer.concat(chunks,total).toString("utf8");
   });
 }

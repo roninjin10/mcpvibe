@@ -3,7 +3,7 @@ import { lex, project } from "./lex.mjs";
 const identifier = /^[a-zA-Z_$][\w$]*$/;
 const dns = /^(?=.{1,253}$)(?![\d.]+$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const cap = /^(?:fs:(?:read|write)|net:(?:get|post)|proc:spawn|sql:read):[^\x00-\x1f]{1,2048}$/;
-const gateway = 'type MvGatewayFault = { readonly _tag: "GatewayError"; readonly code: string }; declare const gateway: { request(key: string | null, method: "GET" | "POST", url: string, form?: string): Effect.Effect<string,MvGatewayFault>; read(path: string): Effect.Effect<string,MvGatewayFault>; sales(limit: number): Effect.Effect<Array<{ id: number; amount_cents: number }>,MvGatewayFault> };';
+const gateway = 'import type { Scope as MvScope } from "effect/Scope"; type MvGatewayFault = { readonly _tag: "GatewayError"; readonly code: string }; declare const gateway: { request(key: string | null, method: "GET" | "POST", url: string, form?: string): string!MvGatewayFault; read(path: string): string!MvGatewayFault; sales(limit: number): Array<{ id: number; amount_cents: number }>!MvGatewayFault };';
 export function analyze({source}) {
   const {tokens:t,starts,holes} = lex(source);
   const manifest = {server:null, policy:{allow:[],deny:[]}, egress:[], secrets:[], tools:[], resources:[], prompts:[]};
@@ -57,7 +57,12 @@ export function analyze({source}) {
   }
   function handler(kind,start){
     let uri,description;
-    if(kind==="resource"){uri=str();expect("as");}
+    if(kind==="resource"){
+      uri=str();expect("as");
+      const pieces=uri.split("/"), vars=pieces.filter(p=>/[{}]/.test(p));
+      if(uri.length>2048||!/^([a-z][a-z0-9+.-]*):/i.test(uri)||vars.length>16||new Set(vars).size!==vars.length||vars.some(p=>!/^\{[A-Za-z_]\w*\}$/.test(p)))
+        fail("Resource templates require distinct variables occupying whole URI components");
+    }
     const name=id(); if(kind!=="resource")description=str();
     const symbol="Mv_"+kind+"_"+name, data={name,symbol,description,uri,capabilities:[],secrets:[],timeoutMs:5000};
     once(declared,symbol,t[start]);expect("{");edit(start,i-1);
@@ -111,7 +116,7 @@ export function analyze({source}) {
       else uses.push({name:key,token:body[j],data});
     }
     const shape=data.secrets.map(k=>JSON.stringify(k)+": string").join("; ");
-    edit(field,begin-1,"export effect function "+symbol+"("+runParam+": "+data.input+", secrets: {"+shape+"}): Effect.Effect<"+data.output+", MvGatewayFault"+(data.errors?" | "+data.errors:"")+"> ");
+    edit(field,begin-1,"export effect function "+symbol+"("+runParam+": "+data.input+", secrets: {"+shape+"}): "+data.output+"!"+(data.errors?"(MvGatewayFault | "+data.errors+")":"MvGatewayFault")+"!MvScope ");
     manifest[kind+"s"].push(data);
   }
   try{

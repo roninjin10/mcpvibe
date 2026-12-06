@@ -50,3 +50,12 @@ tool budget "Exercise the per-call broker operation bound" {
     return { text: "done" }
   }
 }
+
+tool cleanup "Exercise an Effect scope finalizer" {
+  tier "read"; capabilities ["fs:read:/workspace/guide.md"]
+  input {}; output { done: boolean }
+  run(input) {
+    defer try orDie(gateway.read("/workspace/guide.md"))
+    return { done: true }
+  }
+}
