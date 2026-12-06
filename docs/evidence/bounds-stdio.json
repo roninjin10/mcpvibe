@@ -57,13 +57,13 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "placeholder": "vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c",
-            "body": "echo Bearer vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c encoded vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23cc="
+            "placeholder": "vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31",
+            "body": "echo Bearer vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31 encoded vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31g="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"placeholder\":\"vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c\",\"body\":\"echo Bearer vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23c encoded vibe-secret-0928d6881f7acc048a5d85f56f7234a135f5a33293a5ffa581d889409d66a23cc=\"}"
+              "text": "{\"placeholder\":\"vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31\",\"body\":\"echo Bearer vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31 encoded vibe-secret-1ffaf270b6ab96678cf0c160a6b44d3dab933a12a188bae1a919952e1dbc7f31g=\"}"
             }
           ]
         }
@@ -852,13 +852,6 @@
       "phase": "operation",
       "operation": "fs:read",
       "outcome": "allowed"
-    },
-    {
-      "event": "mcpvibe",
-      "handler": "budget",
-      "tier": "read",
-      "phase": "operation",
-      "outcome": "request_limit"
     },
     {
       "event": "mcpvibe",

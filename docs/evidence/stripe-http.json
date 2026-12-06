@@ -59,12 +59,12 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "receipt": "echo Bearer vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27 encoded vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27c="
+            "receipt": "echo Bearer vibe-secret-f6fb163c2980f904fbf6921f69777e8f43e697e7078697e8f13b2e1f87f330d8 encoded vibe-secret-f6fb163c2980f904fbf6921f69777e8f43e697e7078697e8f13b2e1f87f330d8g="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"receipt\":\"echo Bearer vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27 encoded vibe-secret-513de9bf1e4da6bd946bdee08d649fb90b3fcaf4d9e2aea6445f7f1b1a65ee27c=\"}"
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-f6fb163c2980f904fbf6921f69777e8f43e697e7078697e8f13b2e1f87f330d8 encoded vibe-secret-f6fb163c2980f904fbf6921f69777e8f43e697e7078697e8f13b2e1f87f330d8g=\"}"
             }
           ]
         }
@@ -145,12 +145,12 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "receipt": "echo Bearer vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffdda encoded vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffddac="
+            "receipt": "echo Bearer vibe-secret-6dd9b3cdd82a1432ca88f998514cf9fd02e59441fc9ee23238aa3568935eba22 encoded vibe-secret-6dd9b3cdd82a1432ca88f998514cf9fd02e59441fc9ee23238aa3568935eba22g="
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"receipt\":\"echo Bearer vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffdda encoded vibe-secret-b2796ee6784a9e0827d642fdf792d884232c8008b319590d8fed815ce62ffddac=\"}"
+              "text": "{\"receipt\":\"echo Bearer vibe-secret-6dd9b3cdd82a1432ca88f998514cf9fd02e59441fc9ee23238aa3568935eba22 encoded vibe-secret-6dd9b3cdd82a1432ca88f998514cf9fd02e59441fc9ee23238aa3568935eba22g=\"}"
             }
           ]
         }
@@ -188,7 +188,7 @@
     {
       "event": "mcpvibe",
       "phase": "listening",
-      "port": 34173,
+      "port": 34519,
       "path": "/mcp"
     },
     {

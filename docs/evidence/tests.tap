@@ -2,115 +2,115 @@ TAP version 13
 # Subtest: ordinary Vibe and contextual names pass through byte-for-byte
 ok 1 - ordinary Vibe and contextual names pass through byte-for-byte
   ---
-  duration_ms: 2.273922
+  duration_ms: 2.561844
   type: 'test'
   ...
 # Subtest: every VIP-84 segment reproduces its source substring, including CRLF and shifted same-line code
 ok 2 - every VIP-84 segment reproduces its source substring, including CRLF and shifted same-line code
   ---
-  duration_ms: 5.024894
+  duration_ms: 5.495325
   type: 'test'
   ...
 # Subtest: compiler refuses host
 ok 3 - compiler refuses host
   ---
-  duration_ms: 56.13838
+  duration_ms: 52.545269
   type: 'test'
   ...
 # Subtest: compiler refuses methods
 ok 4 - compiler refuses methods
   ---
-  duration_ms: 47.323832
+  duration_ms: 54.682225
   type: 'test'
   ...
 # Subtest: compiler refuses policy
 ok 5 - compiler refuses policy
   ---
-  duration_ms: 46.503021
+  duration_ms: 56.609516
   type: 'test'
   ...
 # Subtest: compiler refuses secret
 ok 6 - compiler refuses secret
   ---
-  duration_ms: 54.903558
+  duration_ms: 73.88089
   type: 'test'
   ...
 # Subtest: compiler refuses unlisted
 ok 7 - compiler refuses unlisted
   ---
-  duration_ms: 52.190776
+  duration_ms: 70.436392
   type: 'test'
   ...
 # Subtest: compiler refuses env
 ok 8 - compiler refuses env
   ---
-  duration_ms: 596.696485
+  duration_ms: 780.456141
   type: 'test'
   ...
 # Subtest: compiler refuses node
 ok 9 - compiler refuses node
   ---
-  duration_ms: 600.351397
+  duration_ms: 613.284147
   type: 'test'
   ...
 # Subtest: compiler refuses throw
 ok 10 - compiler refuses throw
   ---
-  duration_ms: 457.514603
+  duration_ms: 612.650717
   type: 'test'
   ...
 # Subtest: compiler refuses type
 ok 11 - compiler refuses type
   ---
-  duration_ms: 549.435553
+  duration_ms: 688.720441
   type: 'test'
   ...
 # Subtest: only exact HTTPS DNS audiences are accepted
 ok 12 - only exact HTTPS DNS audiences are accepted
   ---
-  duration_ms: 1.213851
+  duration_ms: 1.544627
   type: 'test'
   ...
 # Subtest: references inside interpolations are checked while ordinary property names remain contextual
 ok 13 - references inside interpolations are checked while ordinary property names remain contextual
   ---
-  duration_ms: 2.518662
+  duration_ms: 0.908693
   type: 'test'
   ...
 # Subtest: stdio exchanges schema-checked tools, resource templates and prompts
 ok 14 - stdio exchanges schema-checked tools, resource templates and prompts
   ---
-  duration_ms: 2374.522608
+  duration_ms: 2471.551309
   type: 'test'
   ...
 # Subtest: stdio uses TLS, binds real headers, scrubs raw and base64 echoes and refuses foreign audiences
 ok 15 - stdio uses TLS, binds real headers, scrubs raw and base64 echoes and refuses foreign audiences
   ---
-  duration_ms: 6515.243388
+  duration_ms: 6624.531624
   type: 'test'
   ...
 # Subtest: http exchanges schema-checked tools, resource templates and prompts
 ok 16 - http exchanges schema-checked tools, resource templates and prompts
   ---
-  duration_ms: 2459.685543
+  duration_ms: 2604.435607
   type: 'test'
   ...
 # Subtest: http uses TLS, binds real headers, scrubs raw and base64 echoes and refuses foreign audiences
 ok 17 - http uses TLS, binds real headers, scrubs raw and base64 echoes and refuses foreign audiences
   ---
-  duration_ms: 6573.422199
+  duration_ms: 6759.688462
   type: 'test'
   ...
 # Subtest: SQLite opens a read-only indexed database with an integer row budget
 ok 18 - SQLite opens a read-only indexed database with an integer row budget
   ---
-  duration_ms: 1089.299678
+  duration_ms: 1098.768344
   type: 'test'
   ...
 # Subtest: Effect 4 McpClient negotiates HTTP and invokes the bundled server
 ok 19 - Effect 4 McpClient negotiates HTTP and invokes the bundled server
   ---
-  duration_ms: 539.097474
+  duration_ms: 444.759975
   type: 'test'
   ...
 1..19
@@ -121,4 +121,4 @@ ok 19 - Effect 4 McpClient negotiates HTTP and invokes the bundled server
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 25178.418146
+# duration_ms 26201.78069

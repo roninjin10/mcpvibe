@@ -50,8 +50,8 @@ for (const [file, expected] of Object.entries({
   policy: "MV1003",
   secret: "MV1004",
   unlisted: "MV1004",
-  env: "EK",
-  node: "EK",
+  env: "error EK4402:",
+  node: "error EK4402:",
   throw: "EK0401",
   type: "TS2322",
 })) {

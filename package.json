@@ -35,9 +35,7 @@
     "esbuild": "0.28.2",
     "quickjs-emscripten-core": "0.32.0",
     "vibelang": "0.0.16",
-    "vibelang-runtime": "0.0.16"
-  },
-  "devDependencies": {
+    "vibelang-runtime": "0.0.16",
     "@types/node": "24"
   }
 }

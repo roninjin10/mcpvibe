@@ -95,7 +95,14 @@ async function compile(file, cmd) {
           skipLibCheck: true,
           allowArbitraryExtensions: true,
           rewriteRelativeImportExtensions: true,
-          types: [],
+          types: ["node"],
+          typeRoots: [
+            path.dirname(
+              path.dirname(
+                fileURLToPath(import.meta.resolve("@types/node/package.json")),
+              ),
+            ),
+          ],
         },
         vibe: { sidecarDir: path.join(scratch, "sidecars") },
         files: [temp],

@@ -12,11 +12,15 @@ async function execute() {
   runtime.setMaxStackSize(512 * 1024);
   runtime.setInterruptHandler(() => Date.now() >= deadline);
   const ctx = runtime.newContext();
+  let remaining = payload.maxOperations ?? 0;
   const broker = ctx.newFunction("__broker", (raw) => {
+    if (remaining === 0)
+      return ctx.newString('{"ok":false,"code":"request_limit"}');
+    remaining--;
     if (ctx.typeof(raw) !== "string")
       return ctx.newString('{"ok":false,"code":"invalid_operation"}');
     const request = ctx.getString(raw);
-    if (request.length > 16384)
+    if (Buffer.byteLength(request, "utf8") > 16384)
       return ctx.newString('{"ok":false,"code":"request_limit"}');
     Atomics.store(words, 0, 0);
     parentPort.postMessage({ request });
@@ -81,8 +85,11 @@ async function execute() {
       if (ctx.typeof(out) === "string") {
         const result = ctx.getString(out);
         out.dispose();
-        if (result.length > 262144) throw Error("response_limit");
+        if (Buffer.byteLength(result, "utf8") > 262144)
+          throw Error("response_limit");
         const parsed = JSON.parse(result);
+        if (verifier && typeof parsed?.ok !== "boolean")
+          return { ok: false, code: "invalid_output" };
         if (
           verifier &&
           parsed?.ok === true &&

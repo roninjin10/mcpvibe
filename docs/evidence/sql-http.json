@@ -220,7 +220,7 @@
     {
       "event": "mcpvibe",
       "phase": "listening",
-      "port": 46601,
+      "port": 39897,
       "path": "/mcp"
     },
     {

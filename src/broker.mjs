@@ -158,7 +158,8 @@ export async function call(m, handler, args, worker, guest) {
   const layer = Secrets.egress(bindings, { allow: m.egress }).pipe(
     Layer.provide([FetchClient.layer, auditLayer]),
   );
-  let budget = 32;
+  const maxOperations = 32;
+  let budget = maxOperations;
   const effect = Effect.gen(function* () {
     const proxy = yield* Secrets.Egress;
     const keys = Object.create(null);
@@ -256,7 +257,7 @@ export async function call(m, handler, args, worker, guest) {
     running = isolated(
       worker,
       guest,
-      { handler, args, keys },
+      { handler, args, keys, maxOperations },
       deadline,
       dispatch,
       signal,

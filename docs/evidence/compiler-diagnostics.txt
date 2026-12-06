@@ -1,6 +1,5 @@
 $ mcpvibe check test/fixtures/bad-env.mcp
-test/fixtures/bad-env.mcp(7,21): error TS2591: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
-  In a .vibe file process is platform code: with those types installed it is EK4402, because VibeLang code does not use the platform directly.
+test/fixtures/bad-env.mcp(7,21): error EK4402: process.env is platform code, which VibeLang code does not use directly.
   Use Config, from the prelude:   try Config.String("NAME")
 
 
@@ -14,7 +13,6 @@ $ mcpvibe check test/fixtures/bad-node.mcp
 test/fixtures/bad-node.mcp(1,8): error EK4402: fs from node:fs is platform code, which a .vibe file does not import as a value.
   Use the FileSystem service:   try (try FileSystem.FileSystem).readFileString(path)
   Provide it in main with NodeServices.layer from "@effect/platform-node", or BunServices.layer from "@effect/platform-bun".
-test/fixtures/bad-node.mcp(1,16): error TS2591: Cannot find name 'node:fs'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node` and then add 'node' to the types field in your tsconfig.
 
 
 $ mcpvibe check test/fixtures/bad-policy.mcp
