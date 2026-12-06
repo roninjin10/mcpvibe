@@ -1,10 +1,12 @@
 server SalesAnalyst { version "1.0.0"; transport http "/mcp"; defaultPolicy deny }
 capability allow ["sql:read:sales"] deny []
 
+schema Sale { id: int; amount_cents: int }
+
 tool topSales "Read the largest sales from the analytics database" {
   tier "read"; capabilities ["sql:read:sales"]
   timeout "5 seconds"
   input { limit: int where 1..50 }
-  output { rowsJson: string }
-  run(input) { return { rowsJson: try gateway.sales(input.limit) } }
+  output { rows: Sale[] }
+  run(input) { return { rows: try gateway.sales(input.limit) } }
 }

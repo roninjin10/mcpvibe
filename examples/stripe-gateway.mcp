@@ -8,7 +8,7 @@ capability allow ["net:get:api.stripe.com", "net:post:api.stripe.com"] deny []
 tool payment "Look up a Stripe payment intent" {
   tier "read"; capabilities ["net:get:api.stripe.com"]; secrets [STRIPE_KEY]
   timeout "10 seconds"
-  input { id: string where /^pi_[a-zA-Z0-9]{1,80}$/ }
+  input { id: string where /^pi_[a-zA-Z0-9]{1,80}$/u }
   output { receipt: string }
   run(input) {
     const url = "https://api.stripe.com/v1/payment_intents/" + input.id
@@ -19,7 +19,7 @@ tool payment "Look up a Stripe payment intent" {
 tool refund "Submit a confirmed refund for a payment intent" {
   tier "irreversible"; capabilities ["net:post:api.stripe.com"]; secrets [STRIPE_KEY]
   timeout "10 seconds"
-  input { payment: string where /^pi_[a-zA-Z0-9]{1,80}$/; confirmed: true }
+  input { payment: string where /^pi_[a-zA-Z0-9]{1,80}$/u; confirmed: true }
   output { receipt: string }
   run(input) {
     return { receipt: try gateway.request(secrets.STRIPE_KEY, "POST", "https://api.stripe.com/v1/refunds", "payment_intent=" + input.payment) }

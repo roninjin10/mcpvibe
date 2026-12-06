@@ -3,7 +3,7 @@ import { lex, project } from "./lex.mjs";
 const identifier = /^[a-zA-Z_$][\w$]*$/;
 const dns = /^(?=.{1,253}$)(?![\d.]+$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const cap = /^(?:fs:(?:read|write)|net:(?:get|post)|proc:spawn|sql:read):[^\x00-\x1f]{1,2048}$/;
-const gateway = 'type MvGatewayFault = { readonly _tag: "GatewayError"; readonly code: string }; declare const gateway: { request(key: string | null, method: "GET" | "POST", url: string, form?: string): Effect.Effect<string,MvGatewayFault>; read(path: string): Effect.Effect<string,MvGatewayFault>; sales(limit: number): Effect.Effect<string,MvGatewayFault> };';
+const gateway = 'type MvGatewayFault = { readonly _tag: "GatewayError"; readonly code: string }; declare const gateway: { request(key: string | null, method: "GET" | "POST", url: string, form?: string): Effect.Effect<string,MvGatewayFault>; read(path: string): Effect.Effect<string,MvGatewayFault>; sales(limit: number): Effect.Effect<Array<{ id: number; amount_cents: number }>,MvGatewayFault> };';
 export function analyze({source}) {
   const {tokens:t,starts} = lex(source);
   const manifest = {server:null, policy:{allow:[],deny:[]}, egress:[], secrets:[], tools:[], resources:[], prompts:[]};

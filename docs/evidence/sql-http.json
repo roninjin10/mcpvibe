@@ -59,12 +59,21 @@
         "result": {
           "isError": false,
           "structuredContent": {
-            "rowsJson": "[{\"id\":2,\"amount_cents\":425},{\"id\":3,\"amount_cents\":200}]"
+            "rows": [
+              {
+                "id": 2,
+                "amount_cents": 425
+              },
+              {
+                "id": 3,
+                "amount_cents": 200
+              }
+            ]
           },
           "content": [
             {
               "type": "text",
-              "text": "{\"rowsJson\":\"[{\\\"id\\\":2,\\\"amount_cents\\\":425},{\\\"id\\\":3,\\\"amount_cents\\\":200}]\"}"
+              "text": "{\"rows\":[{\"id\":2,\"amount_cents\":425},{\"id\":3,\"amount_cents\":200}]}"
             }
           ]
         }
@@ -211,7 +220,7 @@
     {
       "event": "mcpvibe",
       "phase": "listening",
-      "port": 40949,
+      "port": 45819,
       "path": "/mcp"
     },
     {

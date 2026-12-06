@@ -1,3 +1,6 @@
+import { Effect, Layer } from "effect";
+import { McpClient, McpProtocol } from "effect/ai";
+import { FetchHttpClient } from "effect/http";
 import test,{before,after} from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -102,7 +105,19 @@ for(const transport of ["stdio","http"]){
 }
 test("SQLite opens a read-only indexed database with an integer row budget",async t=>{
   const c=await connect(t,bundle(paths[2]),"http",{MCPVIBE_DB:database});
-  assert.deepEqual(JSON.parse(success(await c.call("topSales",{limit:2})).rowsJson),[{id:2,amount_cents:425},{id:3,amount_cents:200}]);
+  assert.deepEqual(success(await c.call("topSales",{limit:2})).rows,[{id:2,amount_cents:425},{id:3,amount_cents:200}]);
   for(const args of [{limit:0},{limit:51},{limit:1.5},{limit:"2"},{limit:1,sql:"SELECT 1"}])failure(await c.call("topSales",args),"invalid_arguments");
   record(c,"sql-http");
+});
+
+test("Effect 4 McpClient negotiates HTTP and invokes the bundled server",async t=>{
+  const c=await connect(t,bundle(paths[1]),"http",{MCPVIBE_WORKSPACE:workspace});
+  const layer=McpClient.layerHttp({name:"effect-interop",version:"1",url:c.url,protocol:McpProtocol.v2025_11_25,timeout:"10 seconds"}).pipe(Layer.provide(FetchHttpClient.layer));
+  const r=await Effect.runPromise(Effect.gen(function*(){
+    const client=yield* McpClient.McpClient;
+    const tools=yield* client.listTools();
+    return yield* client.callTool({tool:tools[0],arguments:{path:"/workspace/guide.md",needle:"needle"}});
+  }).pipe(Effect.provide(layer),Effect.scoped));
+  assert.deepEqual(r.structuredContent,{matches:["needle one"]});
+  save("effect-mcp-client.json",JSON.stringify(r,null,2)+"\n");
 });

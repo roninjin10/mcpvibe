@@ -1,0 +1,14 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "{\"matches\":[\"needle one\"]}"
+    }
+  ],
+  "structuredContent": {
+    "matches": [
+      "needle one"
+    ]
+  },
+  "isError": false
+}

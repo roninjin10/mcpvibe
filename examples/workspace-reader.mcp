@@ -13,7 +13,7 @@ tool search "Find matching lines in one workspace file" {
 
 resource "workspace://guide/{id}" as guide {
   capabilities ["fs:read:/workspace/**"]
-  input { id: string where /^[a-zA-Z0-9_-]+$/ }
+  input { id: string where /^[a-zA-Z0-9_-]+$/u }
   output { text: string }
   run(input) {
     return { text: try gateway.read("/workspace/" + input.id + ".md") }

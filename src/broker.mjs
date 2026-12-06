@@ -60,8 +60,12 @@ async function sales(n,signal){
   const db=new DatabaseSync(file,{readOnly:true,allowExtension:false,timeout:100});
   try{
     db.exec("PRAGMA query_only=ON; PRAGMA trusted_schema=OFF");
-    const rows=db.prepare("SELECT id, amount_cents FROM sales INDEXED BY sales_by_amount ORDER BY amount_cents DESC, id ASC LIMIT ?").all(n);
-    return JSON.stringify(rows);
+    const sql="SELECT id, amount_cents FROM sales INDEXED BY sales_by_amount ORDER BY amount_cents DESC, id ASC LIMIT ?";
+    const plan=db.prepare("EXPLAIN QUERY PLAN "+sql).all(n);
+    if(plan.length!==1 || !plan[0].detail.includes("USING COVERING INDEX sales_by_amount"))deny();
+    const rows=db.prepare(sql).all(n);
+    if(rows.some(r=>!Number.isSafeInteger(r.id)||!Number.isSafeInteger(r.amount_cents)))throw Error("invalid_output");
+    return rows;
   }finally{db.close();}
 }
 function fetchBound(egress,binding,token,method,url,form){
