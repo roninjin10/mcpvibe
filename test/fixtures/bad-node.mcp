@@ -1,0 +1,10 @@
+import fs from "node:fs"
+server Test { version "1"; transport stdio; defaultPolicy deny }
+tool example "Example" {
+  tier "read"; capabilities []
+  input { value: string }
+  output { value: string }
+  run(input) {
+    return { value: fs.readFileSync("/tmp/file","utf8") }
+  }
+}

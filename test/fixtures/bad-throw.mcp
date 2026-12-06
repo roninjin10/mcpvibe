@@ -1,0 +1,10 @@
+server Test { version "1"; transport stdio; defaultPolicy deny }
+tool example "Example" {
+  tier "read"; capabilities []
+  input { value: string }
+  output { value: string }
+  run(input) {
+    return { value: input.value }
+  }
+}
+function silent() { throw new Error("unexpected") }
