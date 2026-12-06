@@ -36,7 +36,7 @@ async function execute(){
     evalCode(shims).dispose();
     evalCode(guest).dispose();
     const data=JSON.stringify(payload);
-    evalCode("Promise.resolve(McpGuest.execute("+data+")).then(x=>globalThis.__result=JSON.stringify(x),()=>globalThis.__result='{\"ok\":false,\"code\":\"handler_failed\"}')").dispose();
+    evalCode("Promise.resolve(McpGuest.execute(JSON.parse("+JSON.stringify(data)+"))).then(x=>globalThis.__result=JSON.stringify(x),()=>globalThis.__result='{\"ok\":false,\"code\":\"handler_failed\"}')").dispose();
     while(Date.now()<deadline){
       const jobs=runtime.executePendingJobs(32);
       if(jobs.error){jobs.error.dispose();throw Error("handler_failed");}

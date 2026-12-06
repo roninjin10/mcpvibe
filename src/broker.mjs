@@ -104,7 +104,7 @@ export async function call(m,handler,args,worker,guest){
       controller.abort();await running?.catch(()=>{});
     }));
     const signal=controller.signal;
-    async function dispatch({op,args:a}){
+    async function dispatch({op,args:a},signal){
       try{
         signal.throwIfAborted();
         if(--budget<0)throw Error("request_limit");

@@ -6,13 +6,15 @@ export function isolated(worker,guest,payload,deadline,dispatch,signal){
     const words=new Int32Array(shared,0,2), bytes=new Uint8Array(shared,8);
     const thread=new Worker(worker,{eval:true,env:{},execArgv:[],workerData:{guest,payload,shared,deadline},
       resourceLimits:{maxOldGenerationSizeMb:96,maxYoungGenerationSizeMb:16,stackSizeMb:4}});
-    let done=false;
+    let done=false, operation;
+    const resources=new AbortController();
     const timer=setTimeout(()=>finish(Error("timeout")),Math.max(1,deadline-Date.now()));
     const cancel=()=>finish(Error("timeout"));
     function finish(error,value){
       if(done)return;
       done=true;clearTimeout(timer);signal?.removeEventListener("abort",cancel);
-      thread.terminate().then(()=>error?reject(error):resolve(value),reject);
+      resources.abort();
+      Promise.allSettled([thread.terminate(),operation]).then(()=>error?reject(error):resolve(value));
     }
     signal?.addEventListener("abort",cancel,{once:true});if(signal?.aborted)cancel();
     thread.on("error",()=>finish(Error("handler_failed")));
@@ -22,7 +24,7 @@ export function isolated(worker,guest,payload,deadline,dispatch,signal){
       if("result" in msg)return finish(null,msg.result);
       if("failed" in msg)return finish(Error(msg.failed));
       let reply;
-      try{reply=await dispatch(JSON.parse(msg.request));}catch{reply={ok:false,code:"operation_failed"};}
+      try{operation=Promise.resolve(dispatch(JSON.parse(msg.request),resources.signal));reply=await operation;}catch{reply={ok:false,code:"operation_failed"};}
       if(done)return;
       let encoded=Buffer.from(JSON.stringify(reply));
       if(encoded.length>bytes.length)encoded=Buffer.from('{"ok":false,"code":"response_limit"}');

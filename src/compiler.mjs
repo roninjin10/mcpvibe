@@ -5,7 +5,7 @@ const dns = /^(?=.{1,253}$)(?![\d.]+$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)
 const cap = /^(?:fs:(?:read|write)|net:(?:get|post)|proc:spawn|sql:read):[^\x00-\x1f]{1,2048}$/;
 const gateway = 'type MvGatewayFault = { readonly _tag: "GatewayError"; readonly code: string }; declare const gateway: { request(key: string | null, method: "GET" | "POST", url: string, form?: string): Effect.Effect<string,MvGatewayFault>; read(path: string): Effect.Effect<string,MvGatewayFault>; sales(limit: number): Effect.Effect<Array<{ id: number; amount_cents: number }>,MvGatewayFault> };';
 export function analyze({source}) {
-  const {tokens:t,starts} = lex(source);
+  const {tokens:t,starts,holes} = lex(source);
   const manifest = {server:null, policy:{allow:[],deny:[]}, egress:[], secrets:[], tools:[], resources:[], prompts:[]};
   const diagnostics=[], edits=[], uses=[], declared=new Set(), single=new Set();
   let i=0, depth=0;
@@ -66,16 +66,19 @@ export function analyze({source}) {
       const field=i, token=loc(), k=id();once(seen,k,token);
       if(["input","output","errors"].includes(k)){
         const suffix={input:"Input",output:"Output",errors:"Error"}[k];
+        let errorName;
+        if(k==="errors" && identifier.test(at()??"") && at(1)==="{") errorName=id();
         const struct=at()==="{";
         if(struct)group("{","}");
         else {
-          if(k==="errors")fail("Expected errors { ... }");
+
           if(!at()||at()==="}")fail("Expected schema");
           const first=loc();
           while(i<t.length && at()!==";" && at()!=="}" && loc().line===first.line && !(i>field+1 && /^(run|errors|input|output|tier|capabilities|secrets|timeout)$/.test(at())))i++;
         }
-        edit(field,field,"export schema "+(k==="errors"?"error ":"")+symbol+suffix+(struct?"":" ="));
-        data[k]=symbol+suffix;
+        const binding=errorName??symbol+suffix;
+        edit(field,errorName?field+1:field,"export schema "+(k==="errors"&&struct?"error ":"")+binding+(struct?"":" ="));
+        data[k]=binding;
       }else if(k==="run"){
         expect("(");runParam=id();expect(")");const [begin,end]=group("{","}");runSpan={field,begin,end};
       }else{
@@ -101,10 +104,11 @@ export function analyze({source}) {
     if(!data.input||!data.output||!runSpan)fail("Handlers require input, output and run");
     const {field,begin,end}=runSpan;
     uses.push(...data.secrets.map(name=>({name,token:t[start],data})));
-    for(let j=begin+1;j<end;j++)if(t[j].v==="secrets"){
-      const key=t[j+1]?.v==="."?t[j+2]?.v:undefined;
-      if(!key)report(t[j],"MV1004","Use a literal secrets.NAME reference");
-      else uses.push({name:key,token:t[j],data});
+    const body=[...t.slice(begin+1,end),...holes.filter(tok=>tok.start>t[begin].start&&tok.end<t[end].end)].sort((a,b)=>a.start-b.start);
+    for(let j=0;j<body.length;j++)if(body[j].v==="secrets" && body[j-1]?.v!=="." && body[j+1]?.v!==":"){
+      const key=body[j+1]?.v==="."?body[j+2]?.v:undefined;
+      if(!key)report(body[j],"MV1004","Use a literal secrets.NAME reference");
+      else uses.push({name:key,token:body[j],data});
     }
     const shape=data.secrets.map(k=>JSON.stringify(k)+": string").join("; ");
     edit(field,begin-1,"export effect function "+symbol+"("+runParam+": "+data.input+", secrets: {"+shape+"}): Effect.Effect<"+data.output+", MvGatewayFault"+(data.errors?" | "+data.errors:"")+"> ");

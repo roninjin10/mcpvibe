@@ -28,6 +28,6 @@ tool spin "Exercise a non-yielding computation deadline" {
 tool reject "Report a declared domain error" {
   readonly
   input { id: string }; output { text: string }
-  errors { id: string }
-  run(input) { throw new Mv_tool_rejectError({ id: input.id }) }
+  errors Rejected { id: string }
+  run(input) { throw new Rejected({ id: input.id }) }
 }

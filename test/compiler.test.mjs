@@ -36,3 +36,10 @@ test("only exact HTTPS DNS audiences are accepted",()=>{
     assert.ok(lower({source:source.replace("*.example.com",host)}).diagnostics.some(d=>d.code==="MV1001"));
   }
 });
+test("references inside interpolations are checked while ordinary property names remain contextual",()=>{
+  const source=read("test/fixtures/bad-secret.mcp");
+  const quote=String.fromCharCode(96);
+  const interpolated=source.replace("secrets.MISSING",quote+"key="+"$"+"{secrets.MISSING}"+quote);
+  assert.ok(lower({source:interpolated}).diagnostics.some(d=>d.code==="MV1004"&&d.line===7));
+  assert.deepEqual(lower({source:source.replace("secrets.MISSING","input.secrets")}).diagnostics,[]);
+});

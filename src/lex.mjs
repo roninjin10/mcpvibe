@@ -1,6 +1,6 @@
 // Tokenize only to locate declaration boundaries. Expressions are copied verbatim.
 export function lex(source) {
-  const tokens = [];
+  const tokens = [], holes = [];
   const starts = [0];
   for (let i = 0; i < source.length; i++) if (source[i] === "\n") starts.push(i + 1);
   let pos = 0, line = 0;
@@ -24,7 +24,10 @@ export function lex(source) {
           const part = source.slice(i, end);
           if (part === "{") depth++;
           if (part === "}") depth--;
-          if (!/^\s|^\/[/*]/.test(part)) previous = part;
+          if (!/^\s|^\/[/*]/.test(part)) {
+            previous = part;
+            holes.push({v:part,start:i,end});
+          }
           i = end;
         }
         i--;
@@ -61,7 +64,12 @@ export function lex(source) {
     if (!/^\s|^\/[/*]/.test(v)) tokens.push({v, start:pos, end, line:line+1, column:pos-starts[line]+1});
     pos = end;
   }
-  return {tokens, starts};
+  for (const token of holes) {
+    let low=0,high=starts.length;
+    while(low+1<high){const mid=(low+high)>>>1;if(starts[mid]<=token.start)low=mid;else high=mid;}
+    token.line=low+1;token.column=token.start-starts[low]+1;
+  }
+  return {tokens, starts, holes};
 }
 
 export function project(source, starts, edits) {
