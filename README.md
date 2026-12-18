@@ -17,7 +17,7 @@ tool readGuide "Read a named guide from the workspace" {
 
 ## Build and run
 
-From a checkout with Node 24.11 or newer, run these commands.
+From a checkout with Node 26.15.1 or newer, run these commands.
 
 ```sh
 npm ci

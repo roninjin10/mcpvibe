@@ -22,7 +22,7 @@
     "examples"
   ],
   "engines": {
-    "node": ">=24.11"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
@@ -31,11 +31,11 @@
   },
   "dependencies": {
     "@jitl/quickjs-singlefile-cjs-release-sync": "0.32.0",
-    "effect": "4.2.0",
+    "effect": "4.2.1",
     "esbuild": "0.28.2",
     "quickjs-emscripten-core": "0.32.0",
     "vibelang": "0.0.16",
     "vibelang-runtime": "0.0.16",
-    "@types/node": "24"
+    "@types/node": "26.6.12"
   }
 }
