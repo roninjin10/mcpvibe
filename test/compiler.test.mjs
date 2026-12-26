@@ -99,3 +99,19 @@ test("references inside interpolations are checked while ordinary property names
     [],
   );
 });
+
+test("egress accepts 16 hosts but rejects empty and oversized lists", () => {
+  for (const [count, expected] of [
+    [0, ["MV1001"]],
+    [16, []],
+    [17, ["MV1001"]],
+  ]) {
+    const hosts = Array.from({ length: count }, (_, i) => "api" + i + ".example.com");
+    const r = lower({ source: "egress allow " + JSON.stringify(hosts) });
+    assert.deepEqual(
+      r.diagnostics.filter((d) => d.code === "MV1001").map((d) => d.code),
+      expected,
+      "host count: " + count,
+    );
+  }
+});
