@@ -129,6 +129,23 @@ function record(client, file) {
 }
 for (const transport of ["stdio", "http"]) {
   test(
+    transport + " reports malformed resource IDs and keeps the connection usable",
+    { timeout: 30000 },
+    async (t) => {
+      const c = await connect(t, bundle(paths[1]), transport, {
+        MCPVIBE_WORKSPACE: workspace,
+      });
+      for (const id of ["%", "%E0%A4%A", "%FF"]) {
+        const reply = await c.rpc("resources/read", {
+          uri: `workspace://guide/${id}`,
+        });
+        assert.equal(reply.error.code, -32602);
+        assert.equal(reply.error.message, "Invalid URI encoding");
+      }
+      assert.deepEqual((await c.rpc("ping")).result, {});
+    },
+  );
+  test(
     transport +
       " exchanges schema-checked tools, resource templates and prompts",
     { timeout: 30000 },
