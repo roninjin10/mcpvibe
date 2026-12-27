@@ -1,0 +1,44 @@
+server ProtocolChecks { version "1"; transport stdio; defaultPolicy deny }
+
+resource "workspace://guide/{id}" as anyGuide {
+  input { id: string }
+  output { text: string }
+  run(input) { return { text: "template:" + input.id } }
+}
+
+resource "workspace://guide/index" as indexGuide {
+  input {}
+  output { text: string }
+  run(input) { return { text: "concrete" } }
+}
+
+resource "workspace://slow" as slowGuide {
+  timeout "1 ms"
+  input {}
+  output { text: string }
+  run(input) {
+    return { text: "finished" }
+  }
+}
+
+prompt greet "Greet someone" {
+  input { name: string }
+  output { text: string }
+  run(input) { return { text: "Hello " + input.name } }
+}
+
+prompt slow "Exceed the deadline" {
+  timeout "1 ms"
+  input {}
+  output { text: string }
+  run(input) {
+    return { text: "finished" }
+  }
+}
+
+tool echo "Reply to a pipelined call" {
+  readonly
+  input {}
+  output { text: string }
+  run(input) { return { text: "echo" } }
+}

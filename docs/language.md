@@ -19,7 +19,7 @@ secret STRIPE_KEY {
 egress allow ["status.example.com"]
 ```
 
-Use `transport stdio` or `transport http "/path"`. Use `--stdio` or `--http PORT` to override the default at launch. HTTP accepts JSON POST and responds with JSON. Accepted notifications receive an empty 202. GET receives 405. Stdio uses one JSON-RPC message per line. Both support initialization, ping, tool listing and calling, resource listing and reading, resource template discovery, and prompt listing and retrieval. Protocol negotiation supports 2025-11-25, 2025-06-18 and 2025-03-26. HTTP is stateless.
+Use `transport stdio` or `transport http "/path"`. Use `--stdio` or `--http PORT` to override the default at launch. HTTP accepts JSON POST and responds with JSON. Accepted notifications receive an empty 202. GET receives 405. Stdio uses one JSON-RPC message per line. Stdio replies can arrive out of order, so match them by `id`. Both support initialization, ping, tool listing and calling, resource listing and reading, resource template discovery, and prompt listing and retrieval. Protocol negotiation supports 2025-11-25, 2025-06-18 and 2025-03-26. JSON-RPC batches are accepted only under 2025-03-26, which HTTP assumes when the `MCP-Protocol-Version` header is absent. HTTP is stateless.
 
 Capability patterns use the upstream VIP-58 matcher. `*` crosses slashes. Every broker decision intersects the handler's allowed patterns with the server policy. A matching deny vetoes the operation. An unmatched operation fails with `permission_denied`. A resource is a virtual absolute path for `fs:read`, a lowercase hostname for `net:get` or `net:post`, and the named dataset for `sql:read`. The broker exposes file reads, HTTPS requests and the indexed sales query. Process spawning and filesystem writes have no broker operation.
 
@@ -46,6 +46,8 @@ Each tool declares `read`, `write` or `irreversible` and a capability list. `rea
 
 `resource "workspace://guide/{id}" as guide` binds a URI template to typed input. `prompt review "Prepare a review"` binds MCP prompt arguments to typed input. Both use `input`, `output`, `run`, and the same broker and timeout as tools. A `text` output field supplies resource or prompt text. Template variables occupy one URI component and are decoded once.
 
+A concrete resource URI takes precedence over a template that also matches it. A failed resource read or prompt retrieval returns JSON-RPC error `-32602` for invalid arguments and `-32603` for other handler failures.
+
 | Gateway operation | Result and host requirements |
 | --- | --- |
 | `gateway.request(key, method, url, form?)` | Scrubbed text. HTTPS uses its default port. A POST may supply a URL-encoded form. Supplying a key requires a matching secret binding. |
@@ -66,7 +68,7 @@ INSERT INTO sales VALUES (1, 1250), (2, 8400);
 | --- | --- |
 | Deadline | 5 seconds by default, configurable from 1 millisecond to 30 seconds |
 | QuickJS heap and stack | 32 MiB and 512 KiB per call |
-| Concurrent handler invocations | 4 per server process |
+| Concurrent handler invocations | 4 per server process. Stdio queues further calls. HTTP answers them with `server_busy`. |
 | Gateway operations | 32 per call |
 | Inbound protocol message | 128 KiB |
 | File read or scrubbed upstream body | 64 KiB |

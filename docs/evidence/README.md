@@ -1,6 +1,8 @@
 # Execution evidence
 
-The committed receipts come from a Cloudflare Sandbox using Node 24, VibeLang 0.0.16 and Effect 4.2.0. Each wire transcript contains the inbound message, outbound response, HTTP status when applicable, and structured audit events. The test generates fresh credentials, scoped placeholders and a temporary CA certificate. Only the name of the credential and the outcome of the peer's comparison are recorded.
+The [compiler and protocol checks](protocol/tests.tap) ran on [Node 26.15.1 and Effect 4.2.1](protocol/toolchain.json). Run `npm run evidence -- --protocol` to regenerate these checks using real compiled handlers, stdio and loopback HTTP. They cover request batches, pipelining, resource selection, error codes and compiler diagnostics.
+
+The full [CI runs](https://github.com/roninjin10/mcpvibe/actions/workflows/ci.yml) upload separate receipts for each revision. The historical wire transcripts below came from a Cloudflare Sandbox using Node 24, VibeLang 0.0.16 and Effect 4.2.0. Each wire transcript contains the inbound message, outbound response, HTTP status when applicable, and structured audit events. The test generates fresh credentials, scoped placeholders and a temporary CA certificate. Only the name of the credential and the outcome of the peer's comparison are recorded.
 
 | Receipt | What to inspect |
 | --- | --- |

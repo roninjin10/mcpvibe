@@ -1,10 +1,13 @@
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { call, audit } from "./broker.mjs";
+import { authorities } from "./authority.mjs";
 
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26"];
+const BATCH_VERSION = "2025-03-26";
 const MAX_FRAME = 131072,
-  MAX_CALLS = 4;
+  MAX_CALLS = 4,
+  MAX_PENDING = 64;
 const obj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const error = (id, code, message) => ({
   jsonrpc: "2.0",
@@ -64,15 +67,27 @@ function textArgs(h, args) {
     }),
   );
 }
-function router(m, worker, guest) {
+const failed = (id, code) =>
+  error(id, code === "invalid_arguments" ? -32602 : -32603, code);
+function router(m, worker, guest, queue) {
   let active = 0;
+  const waiting = [];
+  // A concrete URI takes precedence over a template that also matches it.
+  const resources = [...m.resources].sort(
+    (a, b) => a.uri.includes("{") - b.uri.includes("{"),
+  );
   async function invoke(h, args) {
-    if (active >= MAX_CALLS) return { ok: false, code: "server_busy" };
-    active++;
+    if (active >= MAX_CALLS) {
+      if (!queue) return { ok: false, code: "server_busy" };
+      // A finishing call hands its slot to the next waiter.
+      await new Promise((resolve) => waiting.push(resolve));
+    } else active++;
     try {
       return await call(m, h, args, worker, guest);
     } finally {
-      active--;
+      const next = waiting.shift();
+      if (next) next();
+      else active--;
     }
   }
   return async (message) => {
@@ -153,7 +168,7 @@ function router(m, worker, guest) {
       case "resources/read": {
         if (typeof p.uri !== "string" || p.uri.length > 2048)
           return error(id, -32602, "Invalid URI");
-        for (const h of m.resources) {
+        for (const h of resources) {
           let args;
           try {
             args = resourceArgs(h.uri, p.uri);
@@ -172,7 +187,7 @@ function router(m, worker, guest) {
                   },
                 ],
               })
-            : error(id, -32602, r.code);
+            : failed(id, r.code);
         }
         return error(id, -32002, "Resource not found");
       }
@@ -206,30 +221,56 @@ function router(m, worker, guest) {
                 },
               ],
             })
-          : error(id, -32602, r.code);
+          : failed(id, r.code);
       }
       default:
         return error(id, -32601, "Method not found");
     }
   };
 }
-async function parse(bytes, dispatch) {
+async function parse(bytes, dispatch, batches) {
   let msg;
   try {
     msg = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
     return error(null, -32700, "Parse error");
   }
-  try {
-    return await dispatch(msg);
-  } catch {
-    return error(null, -32603, "Internal error");
+  const one = async (message) => {
+    try {
+      return await dispatch(message);
+    } catch {
+      return error(null, -32603, "Internal error");
+    }
+  };
+  if (!batches || !Array.isArray(msg) || !msg.length) return one(msg);
+  if (msg.some((item) => item?.method === "initialize"))
+    return error(null, -32600, "initialize cannot be batched");
+  const replies = [];
+  for (const message of msg) {
+    const reply = await one(message);
+    if (reply) replies.push(reply);
   }
+  return replies.length ? replies : null;
 }
 async function stdio(dispatch) {
   let size = 0,
     parts = [],
-    discard = false;
+    discard = false,
+    version,
+    output = Promise.resolve();
+  const pending = new Set();
+  const send = (reply) =>
+    (output = output.then(async () => {
+      if (!process.stdout.write(stringify(reply) + "\n"))
+        await once(process.stdout, "drain");
+    }));
+  async function handle(frame) {
+    const reply = frame
+      ? await parse(frame, dispatch, version === BATCH_VERSION)
+      : error(null, -32600, "Frame too large");
+    version = reply?.result?.protocolVersion ?? version;
+    if (reply) await send(reply);
+  }
   for await (const chunk of process.stdin) {
     let start = 0;
     while (start < chunk.length) {
@@ -245,17 +286,21 @@ async function stdio(dispatch) {
         }
       }
       if (nl < 0) break;
-      const reply = discard
-        ? error(null, -32600, "Frame too large")
-        : await parse(Buffer.concat(parts, size), dispatch);
-      if (reply && !process.stdout.write(stringify(reply) + "\n"))
-        await once(process.stdout, "drain");
+      const task = handle(discard ? null : Buffer.concat(parts, size));
+      // Keep failures observable at the next backpressure check or EOF.
+      task.then(
+        () => pending.delete(task),
+        () => {},
+      );
+      pending.add(task);
+      if (pending.size >= MAX_PENDING) await Promise.race(pending);
       size = 0;
       parts = [];
       discard = false;
       start = nl + 1;
     }
   }
+  await Promise.all(pending);
 }
 async function http(dispatch, endpoint, port) {
   if (!Number.isInteger(port) || port < 0 || port > 65535)
@@ -268,12 +313,7 @@ async function http(dispatch, endpoint, port) {
         res.end(body);
       };
       try {
-        const authority = "127.0.0.1:" + server.address().port;
-        if (
-          ![authority, "localhost:" + server.address().port].includes(
-            req.headers.host,
-          )
-        )
+        if (!authorities(server.address().port).includes(req.headers.host))
           return end(403);
         if (
           req.headers.origin !== undefined &&
@@ -308,7 +348,12 @@ async function http(dispatch, endpoint, port) {
           if (size > MAX_FRAME) return end(413);
           chunks.push(chunk);
         }
-        const reply = await parse(Buffer.concat(chunks, size), dispatch);
+        const reply = await parse(
+          Buffer.concat(chunks, size),
+          dispatch,
+          (req.headers["mcp-protocol-version"] ?? BATCH_VERSION) ===
+            BATCH_VERSION,
+        );
         if (!reply) return end(202);
         end(
           [-32600, -32700].includes(reply.error?.code) ? 400 : 200,
@@ -328,20 +373,19 @@ async function http(dispatch, endpoint, port) {
   audit({ phase: "listening", port: server.address().port, path: endpoint });
 }
 export async function start(manifest, worker, guest) {
-  const flags = process.argv.slice(2),
-    dispatch = router(manifest, worker, guest);
+  const flags = process.argv.slice(2);
   if (
     (!flags.length && manifest.server.transport === "stdio") ||
     (flags.length === 1 && flags[0] === "--stdio")
   )
-    return stdio(dispatch);
+    return stdio(router(manifest, worker, guest, true));
   if (
     flags.length &&
     !(flags.length === 2 && flags[0] === "--http" && /^\d+$/.test(flags[1]))
   )
     throw Error("Invalid transport");
   return http(
-    dispatch,
+    router(manifest, worker, guest, false),
     manifest.server.path ?? "/mcp",
     Number(flags[1] ?? 3000),
   );

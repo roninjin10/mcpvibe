@@ -2,7 +2,11 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-const dir = path.resolve(process.env.MCPVIBE_EVIDENCE ?? "docs/evidence");
+const protocol = process.argv.includes("--protocol");
+const dir = path.resolve(
+  process.env.MCPVIBE_EVIDENCE ?? "docs/evidence",
+  protocol ? "protocol" : ".",
+);
 fs.mkdirSync(dir, { recursive: true });
 function run(command, args, expected = 0) {
   const r = spawnSync(command, args, {
@@ -40,6 +44,17 @@ save(
     2,
   ) + "\n",
 );
+if (protocol) {
+  const tap = run(process.execPath, [
+    "--test",
+    "--test-reporter=tap",
+    "test/protocol.test.mjs",
+    "test/regression.test.mjs",
+  ]);
+  save("tests.tap", tap);
+  console.log(tap.slice(tap.lastIndexOf("# tests ")));
+  process.exit(0);
+}
 const cli = (cmd, file, expected) =>
   run(process.execPath, ["bin/mcpvibe.mjs", cmd, file], expected);
 for (const f of fs

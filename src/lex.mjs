@@ -50,10 +50,11 @@ export function lex(source) {
     }
     if (c === '"' || c === "'") return quoted(i, c);
     if (source.charCodeAt(i) === 96) return template(i);
+    if (source.startsWith("=>", i)) return i + 2;
     if (
       c === "/" &&
       (!previous ||
-        /^(return|throw|case|yield|where|[=:,;!?&|({\[])$/.test(previous))
+        /^(return|throw|case|yield|where|=>|[=:,;!?&|({\[])$/.test(previous))
     ) {
       let cls = false;
       for (let j = i + 1; j < source.length && source[j] !== "\n"; j++) {

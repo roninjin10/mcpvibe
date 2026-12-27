@@ -17,7 +17,14 @@ export function save(file, body) {
     writeFileSync(path.join(dir, file), body);
   }
 }
-export async function connect(t, bundle, transport, env = {}, adapter = false) {
+export async function connect(
+  t,
+  bundle,
+  transport,
+  env = {},
+  adapter = false,
+  protocol = "2025-11-25",
+) {
   const child = spawn(
     process.execPath,
     [
@@ -65,11 +72,19 @@ export async function connect(t, bundle, transport, env = {}, adapter = false) {
   let id = 0;
   async function exchange(msg) {
     const text = typeof msg === "string" ? msg : JSON.stringify(msg);
-    const notification = typeof msg === "object" && msg.id === undefined;
+    const isNotification = (item) =>
+      typeof item?.method === "string" && item.id === undefined;
+    const notification = Array.isArray(msg)
+      ? msg.length > 0 && msg.every(isNotification)
+      : isNotification(msg);
     let reply = null,
       status;
     if (transport === "http") {
-      const res = await fetch(url, { method: "POST", headers, body: text });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { ...headers, "mcp-protocol-version": protocol },
+        body: text,
+      });
       status = res.status;
       if (notification) {
         assert.equal(status, 202);
@@ -100,11 +115,11 @@ export async function connect(t, bundle, transport, env = {}, adapter = false) {
   const call = async (name, args) =>
     (await rpc("tools/call", { name, arguments: args })).result;
   const init = await rpc("initialize", {
-    protocolVersion: "2025-11-25",
+    protocolVersion: protocol,
     capabilities: {},
     clientInfo: { name: "wire-test", version: "1" },
   });
-  assert.equal(init.result.protocolVersion, "2025-11-25");
+  assert.equal(init.result.protocolVersion, protocol);
   await exchange({ jsonrpc: "2.0", method: "notifications/initialized" });
   return { rpc, call, exchange, audit, transcript, url };
 }

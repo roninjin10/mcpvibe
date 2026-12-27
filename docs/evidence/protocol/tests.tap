@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: stdio answers ping during calls and queues calls above the limit
+ok 1 - stdio answers ping during calls and queues calls above the limit
+  ---
+  duration_ms: 298.292209
+  type: 'test'
+  ...
+# Subtest: stdio accepts batches only under protocol 2025-03-26
+ok 2 - stdio accepts batches only under protocol 2025-03-26
+  ---
+  duration_ms: 77.819916
+  type: 'test'
+  ...
+# Subtest: stdio prefers concrete resources and classifies handler failures
+ok 3 - stdio prefers concrete resources and classifies handler failures
+  ---
+  duration_ms: 451.27375
+  type: 'test'
+  ...
+# Subtest: http accepts batches only under protocol 2025-03-26
+ok 4 - http accepts batches only under protocol 2025-03-26
+  ---
+  duration_ms: 104.054
+  type: 'test'
+  ...
+# Subtest: http prefers concrete resources and classifies handler failures
+ok 5 - http prefers concrete resources and classifies handler failures
+  ---
+  duration_ms: 449.483709
+  type: 'test'
+  ...
+# Subtest: regex literals after an arrow do not disturb declaration boundaries
+ok 6 - regex literals after an arrow do not disturb declaration boundaries
+  ---
+  duration_ms: 1.565917
+  type: 'test'
+  ...
+# Subtest: an empty HTTP path is rejected
+ok 7 - an empty HTTP path is rejected
+  ---
+  duration_ms: 0.147208
+  type: 'test'
+  ...
+# Subtest: policy diagnostics point at the offending list
+ok 8 - policy diagnostics point at the offending list
+  ---
+  duration_ms: 0.231875
+  type: 'test'
+  ...
+# Subtest: the default HTTP port may be omitted from the loopback authority
+ok 9 - the default HTTP port may be omitted from the loopback authority
+  ---
+  duration_ms: 0.050041
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1831.278708

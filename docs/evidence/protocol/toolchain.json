@@ -1,0 +1,11 @@
+{
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "packages": {
+    "vibelang": "0.0.16",
+    "vibelang-runtime": "0.0.16",
+    "effect": "4.2.1",
+    "quickjs-emscripten-core": "0.32.0"
+  }
+}

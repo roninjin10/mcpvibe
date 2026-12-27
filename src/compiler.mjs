@@ -105,12 +105,15 @@ export function analyze({ source }) {
     once(single, kind === "secret" ? "secret " + at() : kind, t[start]);
     if (kind === "capability") {
       expect("allow");
-      manifest.policy.allow = caps(list(), loc());
+      const allow = loc();
+      manifest.policy.allow = caps(list(), allow);
       expect("deny");
-      manifest.policy.deny = caps(list(), loc());
+      const deny = loc();
+      manifest.policy.deny = caps(list(), deny);
     } else if (kind === "egress") {
       expect("allow");
-      manifest.egress = hosts(list(), loc());
+      const token = loc();
+      manifest.egress = hosts(list(), token);
     } else {
       const name = id(),
         data = { name },
@@ -148,7 +151,7 @@ export function analyze({ source }) {
           !data.version ||
           !data.defaultPolicy ||
           !data.transport ||
-          (data.path && !/^\/[A-Za-z0-9/_-]*$/.test(data.path))
+          (data.path !== undefined && !/^\/[A-Za-z0-9/_-]*$/.test(data.path))
         )
           fail("Expected version, transport and defaultPolicy deny");
         manifest.server = data;
