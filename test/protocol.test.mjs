@@ -87,6 +87,17 @@ for (const transport of ["stdio", "http"]) {
         pong("a"),
         pong("b"),
       ]);
+      const invalid = {
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Invalid Request" },
+      };
+      for (const malformed of [null, 7, { ...ping("bad"), jsonrpc: "1.0" }]) {
+        assert.deepEqual(
+          await batch([ping(0), malformed, note, ping("after")]),
+          [pong(0), invalid, pong("after")],
+        );
+      }
       assert.equal(await c.exchange([note]), null);
       assert.equal((await batch([])).error.code, -32600);
       const init = { ...ping("i"), method: "initialize" };
