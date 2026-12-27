@@ -115,3 +115,15 @@ test("egress accepts 16 hosts but rejects empty and oversized lists", () => {
     );
   }
 });
+
+test("a second egress declaration is reported as a duplicate", () => {
+  const source = [
+    'egress allow ["api.example.com"]',
+    'egress allow ["other.example.com"]',
+  ].join("\n");
+  const r = lower({ source });
+  assert.deepEqual(
+    r.diagnostics.map(({ line, code, message }) => ({ line, code, message })),
+    [{ line: 2, code: "MV1000", message: "Duplicate egress" }],
+  );
+});
