@@ -18,6 +18,6 @@ The [language reference](docs/language.md) documents error declarations, URI tem
 ## Tested diagnostic
 
 <!-- smithers:examples -->
-- A secret cannot declare an empty list of HTTP methods. The compiler reports `MV1002`. [Test](test/docs.test.mjs#L23)
+- A secret cannot declare an empty list of HTTP methods. The compiler reports `MV1002`. [Test](https://github.com/roninjin10/mcpvibe/blob/main/test/docs.test.mjs#L23)
 <!-- tests cce2ad388e9599e630819dd93cf0132f33bd9a6de412d5cbdd7ff63ee29919cc -->
 <!-- /smithers:examples -->

@@ -26,7 +26,7 @@ jobs:
           path: .mcpvibe-ci/evidence/
           include-hidden-files: true
           if-no-files-found: error
-      - uses: smithersai/action/docs@95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03
+      - uses: smithersai/action/docs@40d0826e9f0fab38e189aa64ab8fa6a25af23303
   review-docs:
     needs: verify
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SMITHERS_DOCS_MODEL != ''
@@ -42,7 +42,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
         with:
           bun-version: 1.4.5
-      - uses: smithersai/action/docs/review@95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03
+      - uses: smithersai/action/docs/review@40d0826e9f0fab38e189aa64ab8fa6a25af23303
         with:
           model: ${{ vars.SMITHERS_DOCS_MODEL }}
           api-key: ${{ secrets.OPENAI_API_KEY }}
