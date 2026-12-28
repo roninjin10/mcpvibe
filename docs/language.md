@@ -68,6 +68,14 @@ CREATE INDEX sales_by_amount ON sales(amount_cents DESC, id ASC);
 INSERT INTO sales VALUES (1, 1250), (2, 8400);
 ```
 
+## Reading the audit log
+
+Rebuild existing bundles to enable per-call audit records. Capture stderr separately from the MCP stream, for example with `node server.cjs --stdio 2>audit.jsonl`. Filter for JSON lines with `event` equal to `mcpvibe`. The HTTP `listening` record describes the server.
+
+Group handler events by `invocationId`, a fresh host-generated UUID that stays in the log. Overlapping calls can share a `handler` and `tier`. Each admitted call emits `start`, any `operation` or `egress` events, and a `finish` with the final `outcome`. Read `elapsedMs` on the finish record for the total duration in monotonic milliseconds since admission, excluding stdio queue time. Count `reject` events with `outcome` equal to `server_busy` separately. Each represents one HTTP call refused before execution and has its own ID.
+
+Use `operation` to distinguish `fs:read`, `sql:read`, `net:request` and `unknown`. An `allowed` or `forwarded` event records a decision before I/O. Check the finish outcome to see whether the handler succeeded. Egress records retain configured secret binding names and drop the previous `host` and `method` fields. Handler events omit client IDs, arguments, URLs, credentials, file paths, response bodies and error details.
+
 ## Runtime bounds and trust
 
 | Quantity | Enforced bound |

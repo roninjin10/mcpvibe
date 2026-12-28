@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { randomUUID } from "node:crypto";
 import { open, stat } from "node:fs/promises";
 import path from "node:path";
 import { Effect, Layer, Stream } from "effect";
@@ -15,6 +16,30 @@ const limit = 65536;
 export function audit(entry) {
   fs.writeSync(2, JSON.stringify({ event: "mcpvibe", ...entry }) + "\n");
 }
+function invocationAudit(handler) {
+  const started = performance.now();
+  const context = {
+    invocationId: randomUUID(),
+    handler: handler.name,
+    tier: handler.tier,
+  };
+  return (entry) =>
+    audit({
+      ...context,
+      ...entry,
+      elapsedMs: Math.floor(performance.now() - started),
+    });
+}
+export function rejectBusy(handler) {
+  const code = "server_busy";
+  invocationAudit(handler)({ phase: "reject", outcome: code });
+  return { ok: false, code };
+}
+const operations = new Map([
+  ["read", "fs:read"],
+  ["sales", "sql:read"],
+  ["request", "net:request"],
+]);
 const known = new Set([
   "permission_denied",
   "request_limit",
@@ -146,12 +171,17 @@ function fetchBound(egress, binding, token, method, url, form) {
 export async function call(m, handler, args, worker, guest) {
   const deadline = Date.now() + handler.timeoutMs;
   const bindings = m.secrets.filter((s) => handler.secrets.includes(s.name));
-  const context = { handler: handler.name, tier: handler.tier };
-  const report = (what) => audit({ ...context, ...what });
+  const report = invocationAudit(handler);
   const auditLayer = Layer.succeed(Secrets.Audit, {
-    record: (entry) =>
+    record: ({ outcome, secrets }) =>
       Effect.try({
-        try: () => report({ phase: "egress", ...entry }),
+        try: () =>
+          report({
+            phase: "egress",
+            operation: "net:request",
+            outcome,
+            secrets,
+          }),
         catch: () => new Secrets.AuditUnavailable({}),
       }),
   });
@@ -175,6 +205,7 @@ export async function call(m, handler, args, worker, guest) {
     );
     const signal = controller.signal;
     async function dispatch({ op, args: a }, signal) {
+      const operation = operations.get(op) ?? "unknown";
       try {
         signal.throwIfAborted();
         if (--budget < 0) throw Error("request_limit");
@@ -226,11 +257,7 @@ export async function call(m, handler, args, worker, guest) {
           )
             deny();
           check(m.policy, handler, "fs:read:" + file);
-          report({
-            phase: "operation",
-            operation: "fs:read",
-            outcome: "allowed",
-          });
+          report({ phase: "operation", operation, outcome: "allowed" });
           try {
             value = await readFile(file, signal);
           } catch (e) {
@@ -240,17 +267,13 @@ export async function call(m, handler, args, worker, guest) {
           }
         } else if (op === "sales") {
           check(m.policy, handler, "sql:read:sales");
-          report({
-            phase: "operation",
-            operation: "sql:read",
-            outcome: "allowed",
-          });
+          report({ phase: "operation", operation, outcome: "allowed" });
           value = await sales(a[0], signal);
         } else deny();
         return { ok: true, value };
       } catch (e) {
         const code = known.has(e.message) ? e.message : "operation_failed";
-        report({ phase: "operation", outcome: code });
+        report({ phase: "operation", operation, outcome: code });
         return { ok: false, code };
       }
     }

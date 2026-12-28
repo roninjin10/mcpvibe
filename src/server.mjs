@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { once } from "node:events";
-import { call, audit } from "./broker.mjs";
+import { call, audit, rejectBusy } from "./broker.mjs";
 import { authorities } from "./authority.mjs";
 
 const versions = ["2025-11-25", "2025-06-18", "2025-03-26"];
@@ -80,7 +80,7 @@ function router(m, worker, guest, queue) {
   );
   async function invoke(h, args) {
     if (active >= MAX_CALLS) {
-      if (!queue) return { ok: false, code: "server_busy" };
+      if (!queue) return rejectBusy(h);
       // A finishing call hands its slot to the next waiter.
       await new Promise((resolve) => waiting.push(resolve));
     } else active++;

@@ -30,6 +30,7 @@ const workspace = path.join(tmp, "workspace"),
   database = path.join(tmp, "sales.db");
 const key = "test_only_" + randomBytes(20).toString("hex"),
   observed = [];
+const releasePayments = Promise.withResolvers();
 let tls;
 before(async () => {
   cli("build", ...paths);
@@ -90,6 +91,7 @@ before(async () => {
         authorized: req.headers.authorization === "Bearer " + key,
         sni: req.socket.servername,
       });
+      if (req.url.endsWith("/pi_HoldSentinel")) await releasePayments.promise;
       if (req.url.endsWith("/pi_error")) res.statusCode = 502;
       const raw = req.headers.authorization;
       res.setHeader("content-type", "text/plain");
@@ -127,6 +129,80 @@ function record(client, file) {
   assert.ok(!client.audit.some((e) => e.stderr), JSON.stringify(client.audit));
   save(file + ".json", all + "\n");
 }
+test(
+  "HTTP pairs overlapping calls and logs a single rejection without request data",
+  { timeout: 30000 },
+  async (t) => {
+    const env = {
+      STRIPE_KEY: key,
+      TEST_TLS_PORT: String(tls.address().port),
+      NODE_EXTRA_CA_CERTS: tmp + "/cert",
+    };
+    const c = await connect(t, bundle(paths[0]), "http", env, true);
+    const before = observed.length;
+    const payment = (i) =>
+      c.exchange({
+        jsonrpc: "2.0",
+        id: "rpcSentinel" + i,
+        method: "tools/call",
+        params: { name: "payment", arguments: { id: "pi_HoldSentinel" } },
+      });
+    // Hold the TLS responses so admission never depends on worker startup speed.
+    const pending = Promise.all([1, 2, 3, 4].map(payment));
+    try {
+      await t.waitFor(() => assert.equal(observed.length - before, 4), {
+        timeout: 8000,
+      });
+      failure((await payment(5)).result, "server_busy");
+    } finally {
+      releasePayments.resolve();
+    }
+    for (const reply of await pending) success(reply.result);
+    assert.equal(observed.length - before, 4);
+    // stderr and HTTP responses travel on separate streams.
+    await t.waitFor(() =>
+      assert.equal(c.audit.filter((e) => e.phase === "finish").length, 4),
+    );
+    const events = c.audit.filter((e) => e.phase !== "listening");
+    assert.equal(events.length, 13);
+    const groups = Map.groupBy(events, (e) => e.invocationId);
+    assert.equal(groups.size, 5);
+    const log = JSON.stringify(c.audit);
+    assert.doesNotMatch(
+      log,
+      /Sentinel|api\.stripe|payment_intents|echo|vibe-secret-|"method"/,
+    );
+    assert.ok(
+      !log.includes(key) && !log.includes(Buffer.from(key).toString("base64")),
+    );
+    const wire = JSON.stringify(c.transcript);
+    for (const [id, entries] of groups) {
+      assert.match(id, /^[a-f0-9-]{36}$/);
+      assert.ok(!wire.includes(id));
+      let previous = 0;
+      for (const e of entries) {
+        assert.equal(e.event, "mcpvibe");
+        assert.equal(e.handler, "payment");
+        assert.equal(e.tier, "read");
+        assert.ok(Number.isInteger(e.elapsedMs) && e.elapsedMs >= previous);
+        previous = e.elapsedMs;
+      }
+      if (entries.length === 1) {
+        assert.equal(entries[0].phase, "reject");
+        assert.equal(entries[0].outcome, "server_busy");
+        continue;
+      }
+      assert.deepEqual(
+        entries.map((e) => e.phase),
+        ["start", "egress", "finish"],
+      );
+      assert.equal(entries[1].operation, "net:request");
+      assert.equal(entries[1].outcome, "forwarded");
+      assert.equal(entries[2].outcome, "ok");
+      assert.ok(entries[2].elapsedMs > 0);
+    }
+  },
+);
 for (const transport of ["stdio", "http"]) {
   test(
     transport + " reports malformed resource IDs and keeps the connection usable",
@@ -304,6 +380,18 @@ for (const transport of ["stdio", "http"]) {
       );
       failure(await b.call("scope", {}), "permission_denied");
       assert.equal(observed.length, count);
+      const denied = b.audit.find(
+        (e) =>
+          e.handler === "probe" &&
+          e.phase === "operation" &&
+          e.outcome === "permission_denied",
+      );
+      assert.equal(denied.operation, "net:request");
+      assert.deepEqual(
+        b.audit.filter((e) => e.invocationId === denied.invocationId)
+          .map((e) => e.phase),
+        ["start", "operation", "finish"],
+      );
       const rejected = await b.call("reject", { id: "r1" });
       failure(rejected, "declared_error");
       assert.equal(JSON.parse(rejected.content[0].text).detail.id, "r1");
