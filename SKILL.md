@@ -14,3 +14,10 @@ In `run(input)`, use Vibe's `try` to execute an Effect. Pass an explicitly liste
 Use `mcpvibe lower file.mcp` to inspect the projection and `mcpvibe check file.mcp` to check it with Vibe. Fix diagnostics at the reported source position. Use `inspect` to review scopes and client-facing schemas. Build with `mcpvibe build file.mcp` and point the client at the generated `server.cjs`. Inside a checkout, invoke the CLI as `node bin/mcpvibe.mjs`.
 
 The [language reference](docs/language.md) documents error declarations, URI templates, host configuration and budgets. For changes to a broker or transport, run `npm test` to exercise real clients, the TLS peer and scope cleanup.
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- A secret cannot declare an empty list of HTTP methods. The compiler reports `MV1002`. [Test](test/docs.test.mjs#L23)
+<!-- tests cce2ad388e9599e630819dd93cf0132f33bd9a6de412d5cbdd7ff63ee29919cc -->
+<!-- /smithers:examples -->

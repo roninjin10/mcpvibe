@@ -44,3 +44,12 @@ For Streamable HTTP, run `node dist/examples/workspace-reader/server.cjs --http 
 See the [language and limits](docs/language.md), [sandbox test receipts](docs/evidence/README.md), [agent skill](SKILL.md) and [CI runs](https://github.com/roninjin10/mcpvibe/actions/workflows/ci.yml).
 
 MIT licensed.
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- A secret cannot declare an empty list of HTTP methods. The compiler reports `MV1002`. [Test](test/docs.test.mjs#L23)
+<!-- tests cce2ad388e9599e630819dd93cf0132f33bd9a6de412d5cbdd7ff63ee29919cc -->
+<!-- /smithers:examples -->
+
+[Refresh this example](https://github.com/smithersai/action/blob/95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03/docs/README.md) after changing the test.

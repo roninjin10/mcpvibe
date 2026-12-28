@@ -1,0 +1,11 @@
+{
+  "README.md": [
+    "test/docs.test.mjs"
+  ],
+  "docs/language.md": [
+    "test/docs.test.mjs"
+  ],
+  "SKILL.md": [
+    "test/docs.test.mjs"
+  ]
+}

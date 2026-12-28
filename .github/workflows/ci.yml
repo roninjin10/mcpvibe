@@ -26,3 +26,23 @@ jobs:
           path: .mcpvibe-ci/evidence/
           include-hidden-files: true
           if-no-files-found: error
+      - uses: smithersai/action/docs@95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03
+  review-docs:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.SMITHERS_DOCS_MODEL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "26.15.1"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - uses: smithersai/action/docs/review@95e3ad4ecaf677af14df86ef0fbb9805ea0f3a03
+        with:
+          model: ${{ vars.SMITHERS_DOCS_MODEL }}
+          api-key: ${{ secrets.OPENAI_API_KEY }}

@@ -91,3 +91,10 @@ These bounds describe one invocation on a functioning host. Deployment-wide traf
 | EK / TS | Diagnostic from the pinned Vibe compiler or its TypeScript checker |
 
 See [VIP-84](https://github.com/smithersai/vibelang/blob/vibe/docs/design/vips/0084-project-file-types.md), [VIP-58](https://github.com/smithersai/vibelang/blob/vibe/docs/design/vips/0058-capabilities.md), [VIP-68](https://github.com/smithersai/vibelang/blob/vibe/docs/design/vips/0068-std-secrets.md) and the [MCP transport specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
+
+## Tested diagnostic
+
+<!-- smithers:examples -->
+- A secret cannot declare an empty list of HTTP methods. The compiler reports `MV1002`. [Test](../test/docs.test.mjs#L23)
+<!-- tests cce2ad388e9599e630819dd93cf0132f33bd9a6de412d5cbdd7ff63ee29919cc -->
+<!-- /smithers:examples -->
