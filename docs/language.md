@@ -44,7 +44,7 @@ Each tool declares `read`, `write` or `irreversible` and a capability list. `rea
 
 `input` declares an object schema. `output` declares a schema for the handler result. Inline structs and references to Vibe schemas are supported. Use the Unicode `u` flag on regular expressions when their patterns should appear in Effect's JSON Schema export. Vibe also evaluates refinements while decoding. A scalar tool output travels in a structured object with a single `result` field. A declared error such as `errors Missing { id: string }` can be raised inside an effect with `throw new Missing({ id: input.id })`. Expected domain failures return `declared_error` and validated detail. A throw in an ordinary synchronous helper is checked by Vibe.
 
-`resource "workspace://guide/{id}" as guide` binds a URI template to typed input. `prompt review "Prepare a review"` binds MCP prompt arguments to typed input. Both use `input`, `output`, `run`, and the same broker and timeout as tools. A `text` output field supplies resource or prompt text. Template variables occupy one URI component and are decoded once.
+`resource "workspace://guide/{id}" as guide` binds a URI template to typed input. `prompt review "Prepare a review"` binds MCP prompt arguments to typed input. Both use `input`, `output`, `run`, and the same broker and timeout as tools. A string `text` field supplies resource or prompt text. Otherwise the server serializes the entire output as JSON text. Template variables occupy one URI component and are decoded once.
 
 A concrete resource URI takes precedence over a template that also matches it. A failed resource read or prompt retrieval returns JSON-RPC error `-32602` for invalid arguments and `-32603` for other handler failures.
 

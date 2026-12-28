@@ -21,6 +21,18 @@ resource "workspace://slow" as slowGuide {
   }
 }
 
+resource "workspace://answer" as answerGuide {
+  input {}
+  output { text: number }
+  run(input) { return { text: 42 } }
+}
+
+prompt answer "Give the answer" {
+  input {}
+  output { text: number }
+  run(input) { return { text: 42 } }
+}
+
 prompt greet "Greet someone" {
   input { name: string }
   output { text: string }

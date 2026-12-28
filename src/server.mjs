@@ -16,6 +16,8 @@ const error = (id, code, message) => ({
 });
 const content = (text) => ({ type: "text", text });
 const stringify = (x) => JSON.stringify(x);
+const outputText = (value) =>
+  typeof value?.text === "string" ? value.text : stringify(value);
 function toolSpec(h) {
   return {
     name: h.name,
@@ -183,7 +185,7 @@ function router(m, worker, guest, queue) {
                   {
                     uri: p.uri,
                     mimeType: "text/plain",
-                    text: r.value.text ?? stringify(r.value),
+                    text: outputText(r.value),
                   },
                 ],
               })
@@ -217,7 +219,7 @@ function router(m, worker, guest, queue) {
               messages: [
                 {
                   role: "user",
-                  content: content(r.value.text ?? stringify(r.value)),
+                  content: content(outputText(r.value)),
                 },
               ],
             })

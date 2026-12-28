@@ -125,6 +125,10 @@ for (const transport of ["stdio", "http"]) {
       const c = await connect(t, file, transport);
       const readText = async (uri) =>
         (await c.rpc("resources/read", { uri })).result.contents[0].text;
+      const expected = JSON.stringify({ text: 42 });
+      assert.equal(await readText("workspace://answer"), expected);
+      const answer = await c.rpc("prompts/get", { name: "answer" });
+      assert.equal(answer.result.messages[0].content.text, expected);
       assert.equal(await readText("workspace://guide/index"), "concrete");
       assert.equal(await readText("workspace://guide/other"), "template:other");
       assert.equal(
