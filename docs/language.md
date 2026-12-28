@@ -6,7 +6,11 @@ A module combines ordinary Vibe declarations and contextual MCP declarations. Us
 
 `mcpvibe/compiler` exports synchronous, deterministic `lower({fileName, source})`. Its result has `code`, `diagnostics` and `segments` in the VIP-84 format. Lines and columns start at one. Copied expression spans retain their columns through the segment map. Generated boilerplate occupies existing declaration lines. The CLI projects beside the input for relative import resolution, invokes the pinned Vibe compiler and maps its diagnostics back to the original source.
 
+Import `analyze` from the same entry point to also get a typed `manifest`. Check `diagnostics` before using it. This source manifest names the input, output and error schema bindings. Run `inspect` for their evaluated JSON Schema documents. A pure Vibe module has `manifest.server === null`.
+
 `lower` prints Vibe. `check` runs security checks and `vibe --noEmit`. `inspect` emits the manifest and schema documents. `build` writes emitted JS, its `.d.vibe.ts` sidecar and the standalone `server.cjs` under `dist/<source-path-without-extension>/`. `serve` compiles and launches that entry. `prompt` prints the agent skill.
+
+Inputs outside the working directory use `dist/<basename-without-extension>/`. A single build command rejects duplicate destination directories before writing any output. If two files share a basename, run the build from a common parent so their distinct paths are preserved.
 
 ## Server and policy
 
@@ -46,7 +50,9 @@ Each tool declares `read`, `write` or `irreversible` and a capability list. `rea
 
 `resource "workspace://guide/{id}" as guide` binds a URI template to typed input. `prompt review "Prepare a review"` binds MCP prompt arguments to typed input. Both use `input`, `output`, `run`, and the same broker and timeout as tools. A string `text` field supplies resource or prompt text. Otherwise the server serializes the entire output as JSON text. Template variables occupy one URI component and are decoded once.
 
-A concrete resource URI takes precedence over a template that also matches it. A failed resource read or prompt retrieval returns JSON-RPC error `-32602` for invalid arguments and `-32603` for other handler failures.
+A concrete resource URI takes precedence over a template that also matches it. Each resource route must be unique. Changing only the handler name or a template variable name still produces `MV1000` at the second URI. A failed resource read or prompt retrieval returns JSON-RPC error `-32602` for invalid arguments and `-32603` for other handler failures.
+
+For tools, parse the JSON in `content[0].text` when `isError` is true. Declared errors retain their encoded `detail` even for an empty string, zero or false. Oversized serialized results return `response_limit`. Rebuild existing bundles to pick up these responses on both transports.
 
 | Gateway operation | Result and host requirements |
 | --- | --- |
@@ -71,6 +77,7 @@ INSERT INTO sales VALUES (1, 1250), (2, 8400);
 | Concurrent handler invocations | 4 per server process. Stdio queues further calls. HTTP answers them with `server_busy`. |
 | Gateway operations | 32 per call |
 | Inbound protocol message | 128 KiB |
+| Serialized handler result including its envelope | 256 KiB in UTF-8 |
 | File read or scrubbed upstream body | 64 KiB |
 | SQLite result | 1–50 indexed rows |
 | Guest timers | 256 pending timers |

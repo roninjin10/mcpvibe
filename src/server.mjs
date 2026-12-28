@@ -139,7 +139,7 @@ function router(m, worker, guest, queue) {
               content(
                 stringify({
                   code: r.code,
-                  ...(r.detail ? { detail: r.detail } : {}),
+                  ...(r.detail !== undefined ? { detail: r.detail } : {}),
                 }),
               ),
             ],

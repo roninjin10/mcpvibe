@@ -54,3 +54,22 @@ tool echo "Reply to a pipelined call" {
   output { text: string }
   run(input) { return { text: "echo" } }
 }
+
+tool oversized "Return more than the serialized response limit" {
+  readonly
+  input {}
+  output string
+  run(input) {
+    let text = "x"
+    while (text.length < 262144) text += text
+    return text
+  }
+}
+
+tool emptyFailure "Return a declared empty string" {
+  readonly
+  input {}
+  output string
+  errors string
+  run(input) { throw "" }
+}

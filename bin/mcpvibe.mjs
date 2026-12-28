@@ -47,8 +47,31 @@ function errors(file, result, output, temp) {
     })
     .join("\n");
 }
-async function compile(file, cmd) {
-  if (!file.endsWith(".mcp")) throw Error("Expected a .mcp file");
+function outputDirectory(file) {
+  const relative = path.relative(process.cwd(), file);
+  const stem = path.basename(file).slice(0, -4);
+  if (!stem || stem === "." || stem === "..")
+    throw Error("Expected a nonempty .mcp module name: " + file);
+  const external = relative.startsWith(".." + path.sep) || path.isAbsolute(relative);
+  return path.resolve("dist", external ? stem : relative.slice(0, -4));
+}
+
+// Resolve every destination before the first compiler invocation or write.
+function planBuild(files) {
+  const owners = new Map();
+  return files.map((file) => {
+    const out = outputDirectory(file);
+    if (owners.has(out))
+      throw Error(
+        "Build output collision: " + owners.get(out) + " and " + file +
+        " both target " + path.relative(process.cwd(), out),
+      );
+    owners.set(out, file);
+    return { file, out };
+  });
+}
+
+async function compile(file, cmd, out) {
   const source = fs.readFileSync(file, "utf8"),
     result = analyze({ fileName: file, source });
   if (result.diagnostics.length)
@@ -191,13 +214,6 @@ async function compile(file, cmd) {
       console.log(json(m, null, 2));
       return;
     }
-    const relative = path.relative(process.cwd(), abs);
-    const out = path.resolve(
-      "dist",
-      relative.startsWith("..")
-        ? path.basename(abs, ".mcp")
-        : relative.slice(0, -4),
-    );
     fs.mkdirSync(out, { recursive: true });
     const server = await bundle({
       stdin: {
@@ -259,6 +275,9 @@ async function main() {
     !args.length
   )
     throw Error(usage);
+  const files = cmd === "serve" ? args.slice(0, 1) : args;
+  if (files.some((file) => !file.endsWith(".mcp")))
+    throw Error("Expected a .mcp file");
   if (cmd === "serve") {
     const [file, ...flags] = args;
     if (
@@ -269,7 +288,7 @@ async function main() {
       throw Error(usage);
     const child = spawn(
       process.execPath,
-      [await compile(file, cmd), ...flags],
+      [await compile(file, cmd, outputDirectory(file)), ...flags],
       { stdio: "inherit" },
     );
     for (const sig of ["SIGTERM", "SIGINT"])
@@ -279,7 +298,8 @@ async function main() {
     });
     return;
   }
-  for (const file of args) await compile(file, cmd);
+  const jobs = cmd === "build" ? planBuild(args) : args.map((file) => ({ file }));
+  for (const { file, out } of jobs) await compile(file, cmd, out);
 }
 main().catch((e) => {
   console.error(e.message);

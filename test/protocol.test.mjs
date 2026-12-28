@@ -74,6 +74,22 @@ test(
 );
 for (const transport of ["stdio", "http"]) {
   test(
+    transport + " preserves response limits and falsy declared error details",
+    { timeout: 30000 },
+    async (t) => {
+      const c = await connect(t, file, transport);
+      for (const [name, expected] of [
+        ["oversized", { code: "response_limit" }],
+        ["emptyFailure", { code: "declared_error", detail: "" }],
+      ]) {
+        const result = await c.call(name, {});
+        assert.equal(result.isError, true, name);
+        assert.deepEqual(JSON.parse(result.content[0].text), expected);
+      }
+      assert.deepEqual((await c.rpc("ping")).result, {});
+    },
+  );
+  test(
     transport + " accepts batches only under protocol 2025-03-26",
     { timeout: 30000 },
     async (t) => {

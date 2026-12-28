@@ -85,8 +85,11 @@ async function execute() {
       if (ctx.typeof(out) === "string") {
         const result = ctx.getString(out);
         out.dispose();
-        if (Buffer.byteLength(result, "utf8") > 262144)
-          throw Error("response_limit");
+        if (Buffer.byteLength(result, "utf8") > 262144) {
+          // Schema discovery expects an array. Handler calls use a result envelope.
+          if (payload.describe) throw Error("response_limit");
+          return { ok: false, code: "response_limit" };
+        }
         const parsed = JSON.parse(result);
         if (verifier && typeof parsed?.ok !== "boolean")
           return { ok: false, code: "invalid_output" };

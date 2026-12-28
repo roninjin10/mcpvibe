@@ -1,14 +1,66 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { lower } from "../src/compiler.mjs";
+import * as compiler from "mcpvibe/compiler";
+import { api, lowered, manifest } from "./fixtures/compiler-consumer.ts";
 
 const cli = (...args) =>
   spawnSync(process.execPath, ["bin/mcpvibe.mjs", ...args], {
     encoding: "utf8",
   });
 const read = (file) => fs.readFileSync(file, "utf8");
+test("the TypeScript compiler consumer sees all runtime exports", (t) => {
+  assert.deepEqual(Object.keys(api).sort(), Object.keys(compiler).sort());
+  assert.deepEqual(lowered.diagnostics, []);
+  assert.equal(manifest.server.name, "Demo");
+  const dir = fs.mkdtempSync("consumer-");
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  // Pass the same consumer through the pinned Vibe TypeScript checker.
+  const file = path.join(dir, "consumer.mcp");
+  fs.copyFileSync("test/fixtures/compiler-consumer.ts", file);
+  const result = cli("check", file);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test("build rejects colliding external destinations before writing any output", (t) => {
+  const dir = fs.mkdtempSync("build-");
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  for (const folder of ["a", "b", "work"]) fs.mkdirSync(path.join(dir, folder));
+  for (const folder of ["a", "b"])
+    fs.copyFileSync("test/fixtures/protocol.mcp", path.join(dir, folder, "demo.mcp"));
+  const cwd = path.join(dir, "work");
+  const result = spawnSync(
+    process.execPath,
+    [path.resolve("bin/mcpvibe.mjs"), "build", "../a/demo.mcp", "../b/demo.mcp"],
+    { cwd, encoding: "utf8" },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Build output collision: .*a\/demo\.mcp.*b\/demo\.mcp/);
+  assert.deepEqual(fs.readdirSync(cwd), []);
+});
+
+test("a duplicate resource route points to the second URI", () => {
+  for (const [first, second] of [
+    ["workspace://guide", "workspace://guide"],
+    ["workspace://guide/{id}", "workspace://guide/{name}"],
+  ]) {
+    const source = [
+      'server Demo { version "1"; transport stdio; defaultPolicy deny }',
+      `resource "${first}" as first { input {} output string; run(x) { return "a" } }`,
+      `resource "${second}" as second { input {} output string; run(x) { return "b" } }`,
+    ].join("\n");
+    assert.deepEqual(lower({ source }).diagnostics, [{
+      line: 3,
+      column: 10,
+      code: "MV1000",
+      message: "Duplicate resource URI " + second,
+    }]);
+  }
+});
+
 test("ordinary Vibe and contextual names pass through byte-for-byte", () => {
   const source = [
     'const tool = {server: "secret"}',

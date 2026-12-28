@@ -22,6 +22,7 @@ export function analyze({ source }) {
     edits = [],
     uses = [],
     declared = new Set(),
+    resourceRoutes = new Set(),
     single = new Set();
   let i = 0,
     depth = 0;
@@ -180,6 +181,7 @@ export function analyze({ source }) {
   function handler(kind, start) {
     let uri, description;
     if (kind === "resource") {
+      const uriToken = loc();
       uri = str();
       expect("as");
       const pieces = uri.split("/"),
@@ -194,6 +196,13 @@ export function analyze({ source }) {
         fail(
           "Resource templates require distinct variables occupying whole URI components",
         );
+      // A variable name affects argument binding, never route selection.
+      const route = uri.replace(/\{[A-Za-z_]\w*\}/g, "{}");
+      if (resourceRoutes.has(route)) {
+        report(uriToken, "MV1000", "Duplicate resource URI " + uri);
+        throw STOP;
+      }
+      resourceRoutes.add(route);
     }
     const name = id();
     if (kind !== "resource") description = str();
