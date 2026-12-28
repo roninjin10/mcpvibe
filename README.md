@@ -61,7 +61,12 @@ From a checkout with Node 26.15.1, run `npm ci --ignore-scripts` once, then
 3 checked-in examples. The benchmark reads the files before timing and
 doesn't run the generated programs.
 
-The JSON reports import plus the first pass (`firstMs` and `firstCpuMs`),
+Run `npm run --silent bench -- --check` for one pass without warmups or timing
+samples. Both commands verify the output digest and reject a secret with an
+empty method list (MV1002 at 10:41). The JSON names the failing input in
+`rejected`. A missing or unexpected diagnostic stops the run.
+
+The full benchmark reports import plus the first pass (`firstMs` and `firstCpuMs`),
 then 31 whole-corpus wall times after 15 warmups, with median and p95 in
 milliseconds. Compare runs on the same machine and Node version with matching
 input and output hashes. Every pass checks the generated output outside the
