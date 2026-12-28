@@ -1,10 +1,20 @@
 // Tokenize only to locate declaration boundaries. Expressions are copied verbatim.
+// ECMAScript treats CRLF as one break and both Unicode separators as breaks.
+const breaks = /\r\n|[\n\r\u2028\u2029]/g;
+const endsLine = (c) => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
+
 export function lex(source) {
   const tokens = [],
     holes = [];
   const starts = [0];
-  for (let i = source.indexOf("\n"); i >= 0; i = source.indexOf("\n", i + 1))
-    starts.push(i + 1);
+  // The indexOf path handles both LF and CRLF without allocating matches.
+  if (/[\u2028\u2029]|\r(?!\n)/.test(source)) {
+    for (const match of source.matchAll(breaks))
+      starts.push(match.index + match[0].length);
+  } else {
+    for (let i = source.indexOf("\n"); i >= 0; i = source.indexOf("\n", i + 1))
+      starts.push(i + 1);
+  }
   let pos = 0,
     line = 0;
   function quoted(i, quote) {
@@ -12,7 +22,7 @@ export function lex(source) {
       if (source[i] === "\\") i++;
       else if (source[i] === quote) return i + 1;
     }
-    return i;
+    return source.length;
   }
   function template(i) {
     for (i++; i < source.length; i++) {
@@ -36,13 +46,14 @@ export function lex(source) {
         i--;
       }
     }
-    return i;
+    return source.length;
   }
   function next(i, previous) {
     const c = source[i];
     if (source.startsWith("//", i)) {
-      const j = source.indexOf("\n", i);
-      return j < 0 ? source.length : j;
+      let j = i + 2;
+      while (j < source.length && !endsLine(source[j])) j++;
+      return j;
     }
     if (source.startsWith("/*", i)) {
       const j = source.indexOf("*/", i + 2);
@@ -57,7 +68,7 @@ export function lex(source) {
         /^(return|throw|case|yield|where|=>|[=:,;!?&|({\[])$/.test(previous))
     ) {
       let cls = false;
-      for (let j = i + 1; j < source.length && source[j] !== "\n"; j++) {
+      for (let j = i + 1; j < source.length && !endsLine(source[j]); j++) {
         if (source[j] === "\\") j++;
         else if (source[j] === "[") cls = true;
         else if (source[j] === "]") cls = false;
@@ -115,7 +126,11 @@ export function project(source, starts, edits) {
     line = 0,
     column = 1;
   function append(s, copied) {
-    const lines = s.split("\n");
+    if (!s) return;
+    // Removing a declaration between a bare CR and an LF must not turn two
+    // line terminators into one CRLF. Keep the intervening line blank.
+    if (s.startsWith("\n") && pieces.at(-1)?.endsWith("\r")) pieces.push(" ");
+    const lines = s.split(breaks);
     for (let i = 0; i < lines.length; i++) {
       if (i) {
         line++;
@@ -137,8 +152,9 @@ export function project(source, starts, edits) {
   }
   for (const { start, end, value } of edits.sort((a, b) => a.start - b.start)) {
     append(source.slice(cursor, start), true);
-    const breaks = source.slice(start, end).match(/\r?\n/g) ?? [];
-    append(value + breaks.join(""), false);
+    const kept = source.slice(start, end).match(breaks) ?? [];
+    append(value, false);
+    for (const separator of kept) append(separator, false);
     cursor = end;
   }
   append(source.slice(cursor), true);
