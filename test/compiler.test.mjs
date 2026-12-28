@@ -127,3 +127,16 @@ test("a second egress declaration is reported as a duplicate", () => {
     [{ line: 2, code: "MV1000", message: "Duplicate egress" }],
   );
 });
+
+test("diagnostic columns include Unicode whitespace after multiline trivia", () => {
+  const source = [
+    'egress allow ["api.example.com"]',
+    "",
+    "  /* block",
+    "     comment */",
+    '\t\u00a0  egress allow ["example.com"]',
+  ].join("\r\n");
+  assert.deepEqual(lower({ source }).diagnostics, [
+    { line: 5, column: 5, code: "MV1000", message: "Duplicate egress" },
+  ]);
+});

@@ -53,3 +53,17 @@ MIT licensed.
 <!-- /smithers:examples -->
 
 [Refresh this example](https://github.com/smithersai/action/blob/40d0826e9f0fab38e189aa64ab8fa6a25af23303/docs/README.md) after changing the test.
+
+## Lowering benchmark
+
+From a checkout with Node 26.15.1, run `npm ci --ignore-scripts` once, then
+`npm run --silent bench`. Each sample calls `lower()` from `mcpvibe/compiler` on
+3 checked-in examples. The benchmark reads the files before timing and
+doesn't run the generated programs.
+
+The JSON reports import plus the first pass (`firstMs` and `firstCpuMs`),
+then 31 whole-corpus wall times after 15 warmups, with median and p95 in
+milliseconds. Compare runs on the same machine and Node version with matching
+input and output hashes. Every pass checks the generated output outside the
+timer. If it changes intentionally, review the code and source mappings before
+updating the expected digest in [the benchmark](bench/lower.mjs).

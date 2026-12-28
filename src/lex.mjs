@@ -3,8 +3,8 @@ export function lex(source) {
   const tokens = [],
     holes = [];
   const starts = [0];
-  for (let i = 0; i < source.length; i++)
-    if (source[i] === "\n") starts.push(i + 1);
+  for (let i = source.indexOf("\n"); i >= 0; i = source.indexOf("\n", i + 1))
+    starts.push(i + 1);
   let pos = 0,
     line = 0;
   function quoted(i, quote) {
@@ -76,10 +76,15 @@ export function lex(source) {
     return i + 1;
   }
   while (pos < source.length) {
+    // Skip trivia before slicing tokens. The line index catches up below.
+    if (/\s/.test(source[pos])) {
+      pos++;
+      continue;
+    }
     const end = next(pos, tokens.at(-1)?.v);
     const v = source.slice(pos, end);
     while (line + 1 < starts.length && starts[line + 1] <= pos) line++;
-    if (!/^\s|^\/[/*]/.test(v))
+    if (!/^\/[/*]/.test(v))
       tokens.push({
         v,
         start: pos,

@@ -25,6 +25,7 @@
     "node": ">=26.15.1"
   },
   "scripts": {
+    "bench": "node bench/lower.mjs",
     "test": "node --test test/*.test.mjs",
     "examples": "node bin/mcpvibe.mjs build examples/*.mcp",
     "evidence": "node scripts/evidence.mjs"
