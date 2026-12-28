@@ -29,7 +29,7 @@ MCPVIBE_WORKSPACE="$PWD" node dist/examples/workspace-reader/server.cjs --stdio
 
 For a desktop client, use `node` as the command and the absolute path to `server.cjs` as the argument. Set the workspace directory in the server's environment. The filesystem broker uses Linux directory descriptors and procfs. The client can run on another OS.
 
-For Streamable HTTP, run `node dist/examples/workspace-reader/server.cjs --http 3000` and connect to `http://127.0.0.1:3000/mcp`. The same bundle supports both transports. HTTP binds to loopback and accepts same-origin or originless clients. Running `node bin/mcpvibe.mjs serve examples/workspace-reader.mcp --http 3000` builds and starts the server in one step.
+For Streamable HTTP, run `MCPVIBE_WORKSPACE="$PWD" node dist/examples/workspace-reader/server.cjs --http 3000` and connect to `http://127.0.0.1:3000/mcp`. The same bundle supports both transports. HTTP binds to loopback and accepts same-origin or originless clients. Running `MCPVIBE_WORKSPACE="$PWD" node bin/mcpvibe.mjs serve examples/workspace-reader.mcp --http 3000` builds and starts the server in one step.
 
 | Server | What it can do |
 | --- | --- |
